@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "doepfer-a-135-2",
+  "name": "Doepfer A-135-2",
+  "manufacturer": "Doepfer",
+  "category": "Quad VCA / Voltage Controlled Mixer",
+  "hp": 8,
+  "revision": 1,
+  "lastReviewed": "2026-12-14",
+  "sources": ["A-135-2", "A135_2_jumpers.pdf"],
+  "summary": "Cuatro VCAs lineales acoplados en CC (sirven tanto para audio como para CV) con salidas individuales y dos salidas de mezcla (Selected y All).",
+  "roleInSystem": "Permite controlar dinámicamente la profundidad de 4 modulaciones (p. ej. vibratos o LFOs) o mezclar 4 señales de audio con control por voltaje.",
+  "jacks": [
+    { "id": "in-1", "label": "Audio/Signal In 1", "direction": "input", "signalTypes": ["audio", "cv-mod"], "polarity": "bipolar", "voltageRange": "hasta 15 Vpp (±7.5V)", "group": "VCA 1", "description": "Entrada DC-coupled del VCA 1." },
+    { "id": "cv-1", "label": "CV 1", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "unipolar-positive", "voltageRange": "0 a +5V (con atenuador al máximo)", "group": "VCA 1", "description": "Control de ganancia del VCA 1." },
+    { "id": "out-1", "label": "Out 1", "direction": "output", "signalTypes": ["audio", "cv-mod"], "polarity": "bipolar", "group": "VCA 1", "description": "Salida individual 1 (conectar aquí retira el VCA 1 de la mezcla Selected)." },
+    { "id": "in-2", "label": "Audio/Signal In 2", "direction": "input", "signalTypes": ["audio", "cv-mod"], "polarity": "bipolar", "voltageRange": "hasta 15 Vpp", "group": "VCA 2", "description": "Entrada DC-coupled del VCA 2." },
+    { "id": "cv-2", "label": "CV 2", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "unipolar-positive", "voltageRange": "0 a +5V", "group": "VCA 2", "description": "Control de ganancia del VCA 2." },
+    { "id": "out-2", "label": "Out 2", "direction": "output", "signalTypes": ["audio", "cv-mod"], "polarity": "bipolar", "group": "VCA 2", "description": "Salida individual 2 (retira el canal de Selected)." },
+    { "id": "in-3", "label": "Audio/Signal In 3", "direction": "input", "signalTypes": ["audio", "cv-mod"], "polarity": "bipolar", "voltageRange": "hasta 15 Vpp", "group": "VCA 3", "description": "Entrada DC-coupled del VCA 3." },
+    { "id": "cv-3", "label": "CV 3", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "unipolar-positive", "voltageRange": "0 a +5V", "group": "VCA 3", "description": "Control de ganancia del VCA 3." },
+    { "id": "out-3", "label": "Out 3", "direction": "output", "signalTypes": ["audio", "cv-mod"], "polarity": "bipolar", "group": "VCA 3", "description": "Salida individual 3 (retira el canal de Selected)." },
+    { "id": "in-4", "label": "Audio/Signal In 4", "direction": "input", "signalTypes": ["audio", "cv-mod"], "polarity": "bipolar", "voltageRange": "hasta 15 Vpp", "group": "VCA 4", "description": "Entrada DC-coupled del VCA 4." },
+    { "id": "cv-4", "label": "CV 4", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "unipolar-positive", "voltageRange": "0 a +5V", "group": "VCA 4", "description": "Control de ganancia del VCA 4." },
+    { "id": "out-4", "label": "Out 4", "direction": "output", "signalTypes": ["audio", "cv-mod"], "polarity": "bipolar", "group": "VCA 4", "description": "Salida individual 4 (retira el canal de Selected)." },
+    { "id": "mix-selected", "label": "Mix Out (Selected)", "direction": "output", "signalTypes": ["audio", "cv-mod"], "polarity": "bipolar", "group": "Mezcla", "description": "Suma solo los canales cuya salida individual no tenga cable conectado." },
+    { "id": "mix-all", "label": "Mix Out (All)", "direction": "output", "signalTypes": ["audio", "cv-mod"], "polarity": "bipolar", "group": "Mezcla", "description": "Suma siempre los 4 VCAs sin importar si sus salidas individuales están conectadas." }
+  ],
+  "controls": [
+    { "id": "l1", "label": "Level 1", "type": "knob", "description": "Apertura manual del VCA 1." },
+    { "id": "cv1-att", "label": "CV 1 Attenuator", "type": "knob", "description": "Atenuador para CV 1." },
+    { "id": "l2", "label": "Level 2", "type": "knob", "description": "Apertura manual del VCA 2." },
+    { "id": "cv2-att", "label": "CV 2 Attenuator", "type": "knob", "description": "Atenuador para CV 2." },
+    { "id": "l3", "label": "Level 3", "type": "knob", "description": "Apertura manual del VCA 3." },
+    { "id": "cv3-att", "label": "CV 3 Attenuator", "type": "knob", "description": "Atenuador para CV 3." },
+    { "id": "l4", "label": "Level 4", "type": "knob", "description": "Apertura manual del VCA 4." },
+    { "id": "cv4-att", "label": "CV 4 Attenuator", "type": "knob", "description": "Atenuador para CV 4." },
+    { "id": "jumpers-mode", "label": "Jumpers JP4-JP10 (PCB)", "type": "jumper", "options": ["4 VCAs independientes (Fábrica)", "Dual Stereo VCA", "Quad VCA (CV1 controla los 4)"], "defaultValue": "4 VCAs independientes (Fábrica)", "description": "Configuración interna de enlaces de CV y normalización de entradas." }
+  ],
+  "normalizations": [
+    { "sourceJack": "out-1", "targetJack": "mix-selected", "brokenBy": "out-1", "note": "Conectar Out 1 retira VCA 1 de Mix Selected (sigue presente en Mix All)." },
+    { "sourceJack": "out-2", "targetJack": "mix-selected", "brokenBy": "out-2", "note": "Conectar Out 2 retira VCA 2 de Mix Selected." },
+    { "sourceJack": "out-3", "targetJack": "mix-selected", "brokenBy": "out-3", "note": "Conectar Out 3 retira VCA 3 de Mix Selected." },
+    { "sourceJack": "out-4", "targetJack": "mix-selected", "brokenBy": "out-4", "note": "Conectar Out 4 retira VCA 4 de Mix Selected." }
+  ],
+  "practicalNotes": [
+    "Todos los VCAs del A-135-2 están acoplados en CC (DC-coupled), así que puedes usarlos para atenuar con precisión LFOs unipolares o señales de control sin bloquear el nivel 0V."
+  ]
+}

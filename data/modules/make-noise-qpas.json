@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "make-noise-qpas",
+  "name": "Make Noise QPAS",
+  "manufacturer": "Make Noise",
+  "category": "Quad Peak Animation System / Stereo Filter",
+  "hp": 18,
+  "revision": 1,
+  "lastReviewed": "2026-12-14",
+  "sources": ["qpas-manual.pdf"],
+  "summary": "Filtro analógico estéreo cuádruple con 4 núcleos resonantes simultáneos, salidas simultáneas LP/BP/HP/Smile Pass, entradas rítmicas !!¡¡ y VCA exponencial de entrada.",
+  "roleInSystem": "Procesa audio mono o estéreo (por ejemplo, la mezcla de tus dos Mother-32 o el bus QXG) creando movimiento estéreo y picos formantes animados.",
+  "jacks": [
+    { "id": "in-l", "label": "Audio In L (Mono)", "direction": "input", "signalTypes": ["audio"], "polarity": "audio", "group": "Audio", "description": "Entrada izquierda de audio; se normaliza a R Input si se usa señal mono." },
+    { "id": "in-r", "label": "Audio In R", "direction": "input", "signalTypes": ["audio"], "polarity": "audio", "group": "Audio", "description": "Entrada derecha de audio." },
+    { "id": "level-cv", "label": "Level CV In", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "unipolar-positive", "group": "Audio", "description": "Controla el VCA exponencial de entrada (permite usar QPAS sin VCA previo)." },
+    { "id": "freq1-cv", "label": "FREQ 1 CV In", "direction": "input", "signalTypes": ["cv-mod", "cv-pitch"], "polarity": "bipolar", "group": "Frecuencia", "description": "Modulación de corte con atenuvertidor dedicado." },
+    { "id": "freq2-cv", "label": "FREQ 2 CV In", "direction": "input", "signalTypes": ["cv-pitch", "cv-mod"], "polarity": "bipolar", "group": "Frecuencia", "description": "Modulación de corte sin atenuador (ideal para 1V/Oct o envolvente directa)." },
+    { "id": "rad-l-cv", "label": "Radiate-L CV In", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "group": "Radiate", "description": "Separa los dos picos del canal izquierdo (normalizado hacia Radiate-R CV)." },
+    { "id": "rad-r-cv", "label": "Radiate-R CV In", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "group": "Radiate", "description": "Separa los dos picos del canal derecho." },
+    { "id": "q-cv", "label": "Q CV In", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "group": "Resonancia", "description": "Modula la resonancia global con atenuvertidor." },
+    { "id": "bang-l", "label": "!!¡¡ Left In", "direction": "input", "signalTypes": ["trigger", "gate", "clock", "audio"], "polarity": "bipolar", "group": "Exciter", "description": "Entrada de pulsos o audio para excitar/pinguear los picos del lado izquierdo." },
+    { "id": "bang-r", "label": "!!¡¡ Right In", "direction": "input", "signalTypes": ["trigger", "gate", "clock", "audio"], "polarity": "bipolar", "group": "Exciter", "description": "Entrada de pulsos o audio para excitar los picos del lado derecho." },
+    { "id": "lp-l", "label": "LP Out L", "direction": "output", "signalTypes": ["audio"], "polarity": "audio", "group": "Salidas", "description": "Salida Paso Bajo izquierda." },
+    { "id": "lp-r", "label": "LP Out R", "direction": "output", "signalTypes": ["audio"], "polarity": "audio", "group": "Salidas", "description": "Salida Paso Bajo derecha (normalizada desde LP L si está sin cable)." },
+    { "id": "bp-l", "label": "BP Out L", "direction": "output", "signalTypes": ["audio"], "polarity": "audio", "group": "Salidas", "description": "Salida Paso Banda izquierda." },
+    { "id": "bp-r", "label": "BP Out R", "direction": "output", "signalTypes": ["audio"], "polarity": "audio", "group": "Salidas", "description": "Salida Paso Banda derecha." },
+    { "id": "hp-l", "label": "HP Out L", "direction": "output", "signalTypes": ["audio"], "polarity": "audio", "group": "Salidas", "description": "Salida Paso Alto izquierda." },
+    { "id": "hp-r", "label": "HP Out R", "direction": "output", "signalTypes": ["audio"], "polarity": "audio", "group": "Salidas", "description": "Salida Paso Alto derecha." },
+    { "id": "sp-l", "label": "Smile Pass Out L", "direction": "output", "signalTypes": ["audio"], "polarity": "audio", "group": "Salidas", "description": "Salida Smile Pass izquierda (solo estéreo, no normalizada a mono)." },
+    { "id": "sp-r", "label": "Smile Pass Out R", "direction": "output", "signalTypes": ["audio"], "polarity": "audio", "group": "Salidas", "description": "Salida Smile Pass derecha (solo estéreo)." }
+  ],
+  "controls": [
+    { "id": "freq", "label": "Frequency", "type": "knob", "description": "Frecuencia central global de los 4 núcleos del filtro." },
+    { "id": "q", "label": "Q (Resonance)", "type": "knob", "description": "Altura de los picos resonantes (no auto-oscila por sí solo)." },
+    { "id": "rad-l", "label": "Radiate L", "type": "knob", "description": "Separación entre los dos picos izquierdos." },
+    { "id": "rad-r", "label": "Radiate R", "type": "knob", "description": "Separación entre los dos picos derechos." },
+    { "id": "level", "label": "Level", "type": "knob", "description": "Nivel/drive de entrada o atenuador para Level CV." }
+  ],
+  "normalizations": [
+    { "sourceJack": "in-l", "targetJack": "in-r", "brokenBy": "in-r", "note": "Conectar solo L In envía la misma señal mono a los 4 núcleos para obtener salidas estéreo." },
+    { "sourceJack": "rad-l-cv", "targetJack": "rad-r-cv", "brokenBy": "rad-r-cv", "note": "Radiate-L CV se copia a Radiate-R CV mientras Radiate-R CV esté vacío." }
+  ],
+  "practicalNotes": [
+    "Si solo conectas la salida L de LP, BP o HP, los 4 picos se suman en esa salida mono; al conectar también la salida R se dividen en estéreo.",
+    "Smile Pass (SP) no suma en mono para evitar cancelaciones de fase: usa siempre ambos jacks SP L y SP R."
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "doepfer-a-141-4",
+  "name": "Doepfer A-141-4",
+  "manufacturer": "Doepfer",
+  "category": "Quad Poly VCADSR",
+  "hp": 8,
+  "revision": 1,
+  "lastReviewed": "2026-12-14",
+  "sources": ["A-141-4", "A141_4_connectors_and_jumpers.pdf"],
+  "summary": "Cuatro generadores de envolvente ADSR exponenciales controlados por voltaje con controles maestros compartidos y entradas/salidas Gate independientes por voz.",
+  "roleInSystem": "Articula la amplitud o filtro de 2 a 4 voces polifónicas manteniendo exactamente el mismo Attack, Decay, Sustain y Release en todas ellas.",
+  "jacks": [
+    { "id": "gate-1", "label": "Gate 1", "direction": "input", "signalTypes": ["gate"], "polarity": "digital", "voltageRange": "+5V a +12V (flanco rápido)", "group": "Voces 1-4", "description": "Dispara la envolvente 1." },
+    { "id": "gate-2", "label": "Gate 2", "direction": "input", "signalTypes": ["gate"], "polarity": "digital", "voltageRange": "+5V a +12V", "group": "Voces 1-4", "description": "Dispara la envolvente 2 (si JP7 normaliza gates, conectar aquí lo separa)." },
+    { "id": "gate-3", "label": "Gate 3", "direction": "input", "signalTypes": ["gate"], "polarity": "digital", "voltageRange": "+5V a +12V", "group": "Voces 1-4", "description": "Dispara la envolvente 3." },
+    { "id": "gate-4", "label": "Gate 4", "direction": "input", "signalTypes": ["gate"], "polarity": "digital", "voltageRange": "+5V a +12V", "group": "Voces 1-4", "description": "Dispara la envolvente 4." },
+    { "id": "out-1", "label": "Out 1", "direction": "output", "signalTypes": ["cv-mod"], "polarity": "unipolar-positive", "voltageRange": "0V a +10V", "group": "Voces 1-4", "description": "Salida ADSR 1." },
+    { "id": "out-2", "label": "Out 2", "direction": "output", "signalTypes": ["cv-mod"], "polarity": "unipolar-positive", "voltageRange": "0V a +10V", "group": "Voces 1-4", "description": "Salida ADSR 2." },
+    { "id": "out-3", "label": "Out 3", "direction": "output", "signalTypes": ["cv-mod"], "polarity": "unipolar-positive", "voltageRange": "0V a +10V", "group": "Voces 1-4", "description": "Salida ADSR 3." },
+    { "id": "out-4", "label": "Out 4", "direction": "output", "signalTypes": ["cv-mod"], "polarity": "unipolar-positive", "voltageRange": "0V a +10V", "group": "Voces 1-4", "description": "Salida ADSR 4." },
+    { "id": "cva", "label": "CVA", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "group": "CV Tiempo", "description": "Modula el tiempo Attack de las 4 envolventes." },
+    { "id": "cvd", "label": "CVD", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "group": "CV Tiempo", "description": "Modula el tiempo Decay de las 4 envolventes." },
+    { "id": "cvs", "label": "CVS", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "group": "CV Tiempo", "description": "Modula el nivel Sustain de las 4 envolventes." },
+    { "id": "cvr", "label": "CVR", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "group": "CV Tiempo", "description": "Modula el tiempo Release de las 4 envolventes." }
+  ],
+  "controls": [
+    { "id": "attack", "label": "Attack", "type": "knob", "range": "~1 ms a 30 s", "description": "Tiempo de ataque compartido." },
+    { "id": "decay", "label": "Decay", "type": "knob", "range": "~1 ms a 30 s", "description": "Tiempo de decaimiento compartido." },
+    { "id": "sustain", "label": "Sustain", "type": "knob", "range": "0% a 100%", "description": "Nivel de sostenimiento compartido." },
+    { "id": "release", "label": "Release", "type": "knob", "range": "~1 ms a 30 s", "description": "Tiempo de relajación compartido." },
+    { "id": "cva-pol", "label": "CVA Polarizer", "type": "attenuverter", "defaultValue": "12:00", "description": "Derecha acorta Attack con CV+; izquierda lo alarga." },
+    { "id": "cvd-pol", "label": "CVD Polarizer", "type": "attenuverter", "defaultValue": "12:00", "description": "Derecha acorta Decay con CV+; izquierda lo alarga." },
+    { "id": "cvs-pol", "label": "CVS Polarizer", "type": "attenuverter", "defaultValue": "12:00", "description": "Derecha reduce Sustain con CV+; izquierda lo aumenta." },
+    { "id": "cvr-pol", "label": "CVR Polarizer", "type": "attenuverter", "defaultValue": "12:00", "description": "Derecha acorta Release con CV+; izquierda lo alarga." }
+  ],
+  "normalizations": [],
+  "practicalNotes": [
+    "Aunque la placa v2 tiene un header JP7 para normalizar Gates 1->2->3->4, insertar un cable en Gate 2 interrumpe la normalización y garantiza voces separadas."
+  ]
+}

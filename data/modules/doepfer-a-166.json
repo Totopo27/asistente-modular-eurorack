@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "doepfer-a-166",
+  "name": "Doepfer A-166",
+  "manufacturer": "Doepfer",
+  "category": "Dual Logic Module",
+  "hp": 8,
+  "revision": 1,
+  "lastReviewed": "2026-12-14",
+  "sources": ["A-166", "A166_man.pdf"],
+  "summary": "Módulo doble de lógica booleana (2 unidades con 3 entradas normalizadas y salidas simultáneas AND, OR, XOR más 2 inversores independientes para NAND, NOR y NEXOR).",
+  "roleInSystem": "Combina Gates, Triggers o Clocks y acondiciona señales lógicas a niveles limpios de 0V / +12V (útil para unir Gates de 2 voces hacia Delay Reset).",
+  "jacks": [
+    { "id": "u1-in1", "label": "Unidad 1 — Input 1", "direction": "input", "signalTypes": ["gate", "trigger", "clock"], "polarity": "digital", "voltageRange": "Low < +1V, High > +2V", "group": "Unidad 1", "description": "Entrada lógica 1A." },
+    { "id": "u1-in2", "label": "Unidad 1 — Input 2", "direction": "input", "signalTypes": ["gate", "trigger", "clock"], "polarity": "digital", "voltageRange": "Normalizada a Input 1", "group": "Unidad 1", "description": "Entrada lógica 1B (copia Input 1 si está vacía)." },
+    { "id": "u1-in3", "label": "Unidad 1 — Input 3", "direction": "input", "signalTypes": ["gate", "trigger", "clock"], "polarity": "digital", "voltageRange": "Normalizada a Input 2", "group": "Unidad 1", "description": "Entrada lógica 1C (copia Input 2 si está vacía)." },
+    { "id": "u1-and", "label": "Unidad 1 — AND Out", "direction": "output", "signalTypes": ["gate", "clock"], "polarity": "digital", "voltageRange": "0V / +12V (mín. +10V)", "group": "Unidad 1", "description": "Alto (+12V) solo cuando todas las entradas están en alto." },
+    { "id": "u1-or", "label": "Unidad 1 — OR Out", "direction": "output", "signalTypes": ["gate", "clock"], "polarity": "digital", "voltageRange": "0V / +12V (mín. +10V)", "group": "Unidad 1", "description": "Alto (+12V) cuando cualquiera de las entradas está en alto." },
+    { "id": "u1-xor", "label": "Unidad 1 — XOR Out", "direction": "output", "signalTypes": ["gate", "clock"], "polarity": "digital", "voltageRange": "0V / +12V (mín. +10V)", "group": "Unidad 1", "description": "Alto (+12V) solo cuando exactamente una entrada (o las tres) está en alto." },
+    { "id": "u2-in1", "label": "Unidad 2 — Input 1", "direction": "input", "signalTypes": ["gate", "trigger", "clock"], "polarity": "digital", "voltageRange": "Low < +1V, High > +2V", "group": "Unidad 2", "description": "Entrada lógica 2A." },
+    { "id": "u2-in2", "label": "Unidad 2 — Input 2", "direction": "input", "signalTypes": ["gate", "trigger", "clock"], "polarity": "digital", "voltageRange": "Normalizada a Input 1", "group": "Unidad 2", "description": "Entrada lógica 2B." },
+    { "id": "u2-in3", "label": "Unidad 2 — Input 3", "direction": "input", "signalTypes": ["gate", "trigger", "clock"], "polarity": "digital", "voltageRange": "Normalizada a Input 2", "group": "Unidad 2", "description": "Entrada lógica 2C." },
+    { "id": "u2-and", "label": "Unidad 2 — AND Out", "direction": "output", "signalTypes": ["gate", "clock"], "polarity": "digital", "voltageRange": "0V / +12V", "group": "Unidad 2", "description": "Salida AND de la unidad 2." },
+    { "id": "u2-or", "label": "Unidad 2 — OR Out", "direction": "output", "signalTypes": ["gate", "clock"], "polarity": "digital", "voltageRange": "0V / +12V", "group": "Unidad 2", "description": "Salida OR de la unidad 2." },
+    { "id": "u2-xor", "label": "Unidad 2 — XOR Out", "direction": "output", "signalTypes": ["gate", "clock"], "polarity": "digital", "voltageRange": "0V / +12V", "group": "Unidad 2", "description": "Salida XOR de la unidad 2." },
+    { "id": "inv1-in", "label": "Inversor 1 — Input", "direction": "input", "signalTypes": ["gate", "trigger", "clock"], "polarity": "digital", "group": "Inversores", "description": "Entrada del inversor lógico 1." },
+    { "id": "inv1-out", "label": "Inversor 1 — INV Out", "direction": "output", "signalTypes": ["gate", "clock"], "polarity": "digital", "voltageRange": "0V / +12V", "group": "Inversores", "description": "Invierte la señal lógica (0V <-> +12V)." },
+    { "id": "inv2-in", "label": "Inversor 2 — Input", "direction": "input", "signalTypes": ["gate", "trigger", "clock"], "polarity": "digital", "group": "Inversores", "description": "Entrada del inversor lógico 2." },
+    { "id": "inv2-out", "label": "Inversor 2 — INV Out", "direction": "output", "signalTypes": ["gate", "clock"], "polarity": "digital", "voltageRange": "0V / +12V", "group": "Inversores", "description": "Salida invertida 2." }
+  ],
+  "controls": [],
+  "normalizations": [
+    { "sourceJack": "u1-in1", "targetJack": "u1-in2", "brokenBy": "u1-in2", "note": "Si Input 2 está vacío copia Input 1." },
+    { "sourceJack": "u1-in2", "targetJack": "u1-in3", "brokenBy": "u1-in3", "note": "Si Input 3 está vacío copia Input 2 (útil para usar AND/OR con solo 2 señales)." }
+  ],
+  "practicalNotes": [
+    "Al combinar solo 2 Gates en Input 1 e Input 2 (dejando Input 3 vacío), AND y OR funcionan tal cual esperas; ten en cuenta que en XOR (A XOR B XOR B = A) la 3.ª entrada repetida cancela la 2.ª.",
+    "Cualquier señal > +2V se convierte en una salida rectangular limpia de +12V (ideal para alimentar entradas exigentes como Delay Reset del A-147-2)."
+  ]
+}

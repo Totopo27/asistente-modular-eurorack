@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "doepfer-a-180-3",
+  "name": "Doepfer A-180-3",
+  "manufacturer": "Doepfer",
+  "category": "Dual Buffered Multiple",
+  "hp": 4,
+  "revision": 1,
+  "lastReviewed": "2026-12-14",
+  "sources": ["A-180-3 Dual Buffered Multiple", "A180_3_jumper.pdf"],
+  "summary": "Múltiple doble bufferizado (1-a-3 por sección) con buffers independientes por cada salida (<100 Ω de impedancia de salida) y alta impedancia de entrada (~5 MΩ).",
+  "roleInSystem": "Duplica señales de Pitch 1V/Oct o modulaciones de precisión hacia varios destinos sin caída de voltaje ni interacción entre entradas.",
+  "jacks": [
+    { "id": "in-1", "label": "In 1", "direction": "input", "signalTypes": ["cv-pitch", "cv-mod", "gate", "trigger", "clock", "audio"], "polarity": "bipolar", "group": "Sección 1", "description": "Entrada de la sección superior (normalizada hacia Out 1A, 1B, 1C y hacia In 2 por defecto)." },
+    { "id": "out-1a", "label": "Out 1A", "direction": "output", "signalTypes": ["cv-pitch", "cv-mod", "gate", "trigger", "clock", "audio"], "polarity": "bipolar", "group": "Sección 1", "description": "Copia bufferizada 1A." },
+    { "id": "out-1b", "label": "Out 1B", "direction": "output", "signalTypes": ["cv-pitch", "cv-mod", "gate", "trigger", "clock", "audio"], "polarity": "bipolar", "group": "Sección 1", "description": "Copia bufferizada 1B." },
+    { "id": "out-1c", "label": "Out 1C", "direction": "output", "signalTypes": ["cv-pitch", "cv-mod", "gate", "trigger", "clock", "audio"], "polarity": "bipolar", "group": "Sección 1", "description": "Copia bufferizada 1C." },
+    { "id": "in-2", "label": "In 2", "direction": "input", "signalTypes": ["cv-pitch", "cv-mod", "gate", "trigger", "clock", "audio"], "polarity": "bipolar", "group": "Sección 2", "description": "Entrada de la sección inferior; si queda vacía copia la salida inferior de la sección 1 (modo 1-a-6)." },
+    { "id": "out-2a", "label": "Out 2A", "direction": "output", "signalTypes": ["cv-pitch", "cv-mod", "gate", "trigger", "clock", "audio"], "polarity": "bipolar", "group": "Sección 2", "description": "Copia bufferizada 2A." },
+    { "id": "out-2b", "label": "Out 2B", "direction": "output", "signalTypes": ["cv-pitch", "cv-mod", "gate", "trigger", "clock", "audio"], "polarity": "bipolar", "group": "Sección 2", "description": "Copia bufferizada 2B." },
+    { "id": "out-2c", "label": "Out 2C", "direction": "output", "signalTypes": ["cv-pitch", "cv-mod", "gate", "trigger", "clock", "audio"], "polarity": "bipolar", "group": "Sección 2", "description": "Copia bufferizada 2C." }
+  ],
+  "controls": [
+    { "id": "norm-jumper", "label": "Jumper Normalización In 2 (PCB)", "type": "jumper", "options": ["Sección 1 -> In 2 (Fábrica)", "Bus CV", "Sin normalización"], "defaultValue": "Sección 1 -> In 2 (Fábrica)", "description": "Configura si la unidad funciona como dos 1-a-3 o un 1-a-6." }
+  ],
+  "normalizations": [
+    { "sourceJack": "out-1c", "targetJack": "in-2", "brokenBy": "in-2", "note": "Conectar un cable en In 2 separa ambas secciones en dos múltiples 1-a-3 independientes." }
+  ],
+  "practicalNotes": [
+    "Úsalo siempre que envíes CV de pitch o vibrato compartido a dos o más VCOs para evitar caídas de voltaje."
+  ]
+}

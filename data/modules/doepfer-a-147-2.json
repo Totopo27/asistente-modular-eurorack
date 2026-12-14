@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "doepfer-a-147-2",
+  "name": "Doepfer A-147-2 (VCDLFO)",
+  "manufacturer": "Doepfer",
+  "category": "VCDLFO / VCA / VC Delay",
+  "hp": 8,
+  "revision": 1,
+  "lastReviewed": "2026-12-14",
+  "sources": ["A-147-2 VCDLFO", "A147_2_trimming_potentiometers_and_jumpers.pdf"],
+  "summary": "Módulo 3-en-1 que combina un LFO controlado por voltaje (con Reset), un VCA lineal con modo Polarizer y una envolvente de retardo lineal (Delay) normalizada al VCA.",
+  "roleInSystem": "Módulo central para vibrato o trémolo con retardo programable tras cada nota.",
+  "jacks": [
+    { "id": "lfo-cv", "label": "LFO CV", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "group": "VCLFO", "description": "Modula la frecuencia del LFO según el switch CV Mode." },
+    { "id": "lfo-reset", "label": "LFO Reset", "direction": "input", "signalTypes": ["trigger", "gate", "clock"], "polarity": "digital", "voltageRange": "Rectangular mín. 6 Vpp (AC-coupled)", "group": "VCLFO", "description": "Reinicia el ciclo del LFO." },
+    { "id": "tri-out", "label": "Triangle Out", "direction": "output", "signalTypes": ["cv-mod"], "polarity": "bipolar", "voltageRange": "-4V a +4V", "group": "VCLFO", "description": "Onda triangular bipolar; normalizada por defecto a VCA In." },
+    { "id": "sine-out", "label": "Sine Out", "direction": "output", "signalTypes": ["cv-mod"], "polarity": "bipolar", "voltageRange": "-4V a +4V", "group": "VCLFO", "description": "Onda senoidal bipolar suave (ideal para vibrato musical)." },
+    { "id": "saw-out", "label": "Sawtooth Out", "direction": "output", "signalTypes": ["cv-mod"], "polarity": "unipolar-positive", "voltageRange": "0V a +8V", "group": "VCLFO", "description": "Diente de sierra ascendente exclusivamente positiva." },
+    { "id": "rect-out", "label": "Rectangle Out", "direction": "output", "signalTypes": ["cv-mod", "clock"], "polarity": "bipolar", "voltageRange": "-4V a +4V", "group": "VCLFO", "description": "Onda cuadrada simétrica." },
+    { "id": "delay-reset", "label": "Delay Reset", "direction": "input", "signalTypes": ["gate", "trigger", "clock"], "polarity": "digital", "voltageRange": "Rectangular mín. 6 Vpp (AC-coupled)", "group": "Delay", "description": "Flanco de subida reinicia Delay Out a 0V; requiere flanco rápido ≥6 Vpp." },
+    { "id": "delay-cv", "label": "Delay CV", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "group": "Delay", "description": "Controla el tiempo de retardo (voltaje positivo acorta el tiempo)." },
+    { "id": "delay-out", "label": "Delay Out", "direction": "output", "signalTypes": ["cv-mod"], "polarity": "unipolar-positive", "voltageRange": "0V a +5V lineal", "group": "Delay", "description": "Rampa lineal de 0V a +5V normalizada a VCA CV." },
+    { "id": "vca-in", "label": "VCA In", "direction": "input", "signalTypes": ["cv-mod", "audio"], "polarity": "bipolar", "group": "VCA", "description": "Entrada del VCA lineal (normalizada a Triangle Out)." },
+    { "id": "vca-cv", "label": "VCA CV", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "unipolar-positive", "voltageRange": "0 a +5V (ganancia 0 a +1 en VCA)", "group": "VCA", "description": "Control del VCA/Polarizer (normalizado a Delay Out)." },
+    { "id": "vca-out", "label": "VCA Out", "direction": "output", "signalTypes": ["cv-mod", "audio"], "polarity": "bipolar", "group": "VCA", "description": "Salida procesada del VCA o Polarizer." }
+  ],
+  "controls": [
+    { "id": "freq", "label": "Frequency", "type": "knob", "range": "0.005 Hz (~3 min) a 200 Hz", "description": "Velocidad del LFO." },
+    { "id": "cv-mode", "label": "CV Mode", "type": "switch", "options": ["Att.", "Pol."], "description": "Modo atenuador o polarizador para LFO CV." },
+    { "id": "lfo-cv-knob", "label": "LFO CV", "type": "knob", "description": "Cantidad/polaridad de modulación de frecuencia." },
+    { "id": "delay-knob", "label": "Delay", "type": "knob", "range": "~5 ms (Full CW) a ~2 min (Full CCW)", "description": "Tiempo que tarda la rampa Delay Out en subir de 0V a +5V." },
+    { "id": "vca-mode", "label": "VCA Mode", "type": "switch", "options": ["VCA", "Pol."], "defaultValue": "VCA", "description": "VCA = ganancia 0..+1 (para 0..+5V); Pol. = ganancia -0.5..+0.5 (anula en +2.5V)." }
+  ],
+  "normalizations": [
+    { "sourceJack": "tri-out", "targetJack": "vca-in", "brokenBy": "vca-in", "note": "Conectar en VCA In sustituye el triángulo bipolar interno (p. ej. por un LFO ya convertido a unipolar positivo)." },
+    { "sourceJack": "delay-out", "targetJack": "vca-cv", "brokenBy": "vca-cv", "note": "Conectar un CV en VCA CV anula el Delay interno (p. ej. +5V fijos para vibrato inmediato)." }
+  ],
+  "practicalNotes": [
+    "Delay Reset exige pulsos rectangulares rápidos de al menos 6 Vpp (si tu fuente de Gate es de +5V o mezclada al 50%, pásala primero por el A-166 Logic para subirla a +12V).",
+    "El modo Pol. en VCA Mode atenúa a la mitad (±0.5) e invierte por debajo de +2.5V; usa VCA Mode = VCA para vibrato con Delay."
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "make-noise-multimod",
+  "name": "Make Noise MultiMod",
+  "manufacturer": "Make Noise",
+  "category": "N.U.S.S. / Modulation / Clocked Poly-Mult",
+  "hp": 10,
+  "revision": 1,
+  "lastReviewed": "2026-12-14",
+  "sources": ["multimod-manual.pdf"],
+  "summary": "Multiplicador de modulación DSP de 8 canales que toma una señal de control (o genera un LFO interno) y produce 8 copias ponderadas con desfase de fase, multiplicación/división de velocidad y formas de lectura.",
+  "roleInSystem": "Genera un enjambre de modulaciones relacionadas entre sí para controlar múltiples filtros, osciladores o VCAs con una sola perilla de Spread o Phase.",
+  "jacks": [
+    { "id": "signal-in", "label": "Signal IN", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "voltageRange": "±10Vpp DC-coupled", "description": "Entrada de CV a copiar y transformar en 8 canales. Si está vacía, utiliza un LFO interno." },
+    { "id": "tempo-in", "label": "TEMPO IN", "direction": "input", "signalTypes": ["clock", "gate", "trigger"], "polarity": "digital", "voltageRange": "Flanco > +2V", "description": "Sincroniza Time, Phase y Spread a subdivisiones exactas del reloj entrante." },
+    { "id": "clk-out", "label": "CLK OUT", "direction": "output", "signalTypes": ["clock"], "polarity": "digital", "description": "Emite un reloj a la velocidad de escritura de Time (o subdivisión de TEMPO IN)." },
+    { "id": "hold-in", "label": "HOLD IN", "direction": "input", "signalTypes": ["gate"], "polarity": "digital", "voltageRange": "> +2V", "description": "Congela y cicla en bucle el contenido actual de las 8 copias mientras el Gate esté alto." },
+    { "id": "reset-in", "label": "Reset IN", "direction": "input", "signalTypes": ["trigger", "gate"], "polarity": "digital", "voltageRange": "Flanco > +2V", "description": "Realinea la fase de los 8 canales." },
+    { "id": "phase-cv", "label": "Phase CV IN", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "voltageRange": "±10VDC (rango de perilla 0 a +5V)", "description": "Modula el desfase progresivo entre canales." },
+    { "id": "spread-cv", "label": "Spread CV IN", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "voltageRange": "±10VDC (rango de perilla ±5V)", "description": "Modula la dispersión de velocidades entre canales 1 y 8." },
+    { "id": "time-cv", "label": "Time CV IN", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "voltageRange": "±10V (rango de perilla 0 a +5V)", "description": "Modula la velocidad global de lectura/escritura o frecuencia del LFO interno." },
+    { "id": "ch-index-out", "label": "Channel Index OUT", "direction": "output", "signalTypes": ["cv-mod"], "polarity": "bipolar", "description": "Salida de índice de canal para encadenar con otros módulos N.U.S.S. (MultiWAVE / PoliMATHS)." },
+    { "id": "out-1", "label": "Channel 1 Out", "direction": "output", "signalTypes": ["cv-mod"], "polarity": "bipolar", "voltageRange": "±10Vpp", "group": "Salidas 1-8", "description": "Copia 1 (extremo más afectado junto con el canal 8)." },
+    { "id": "out-2", "label": "Channel 2 Out", "direction": "output", "signalTypes": ["cv-mod"], "polarity": "bipolar", "voltageRange": "±10Vpp", "group": "Salidas 1-8", "description": "Copia 2." },
+    { "id": "out-3", "label": "Channel 3 Out", "direction": "output", "signalTypes": ["cv-mod"], "polarity": "bipolar", "voltageRange": "±10Vpp", "group": "Salidas 1-8", "description": "Copia 3." },
+    { "id": "out-4", "label": "Channel 4 Out", "direction": "output", "signalTypes": ["cv-mod"], "polarity": "bipolar", "voltageRange": "±10Vpp", "group": "Salidas 1-8", "description": "Copia 4 (junto con el 5, la menos afectada por Spread)." },
+    { "id": "out-5", "label": "Channel 5 Out", "direction": "output", "signalTypes": ["cv-mod"], "polarity": "bipolar", "voltageRange": "±10Vpp", "group": "Salidas 1-8", "description": "Copia 5." },
+    { "id": "out-6", "label": "Channel 6 Out", "direction": "output", "signalTypes": ["cv-mod"], "polarity": "bipolar", "voltageRange": "±10Vpp", "group": "Salidas 1-8", "description": "Copia 6." },
+    { "id": "out-7", "label": "Channel 7 Out", "direction": "output", "signalTypes": ["cv-mod"], "polarity": "bipolar", "voltageRange": "±10Vpp", "group": "Salidas 1-8", "description": "Copia 7." },
+    { "id": "out-8", "label": "Channel 8 Out", "direction": "output", "signalTypes": ["cv-mod"], "polarity": "bipolar", "voltageRange": "±10Vpp", "group": "Salidas 1-8", "description": "Copia 8 (opuesta al canal 1 en Spread y Phase)." }
+  ],
+  "controls": [
+    { "id": "time", "label": "Time", "type": "knob", "range": "~20 Hz (CCW) a 30 s (CW)", "description": "Velocidad global de captura/lectura o tasa del LFO interno." },
+    { "id": "phase", "label": "Phase", "type": "knob", "range": "0° (Full CCW) a 180° escalonado (Full CW)", "description": "Separación de fase progresiva entre los 8 canales." },
+    { "id": "spread", "label": "Spread", "type": "knob", "range": "/8 a x8 (12:00 = 1x)", "defaultValue": "12:00", "description": "Acelera unos canales y frena otros; en 12:00 todos van a 1x." },
+    { "id": "spread-att", "label": "Spread CV Attenuvertor", "type": "attenuverter", "defaultValue": "12:00", "description": "Atenuvertidor bipolar para Spread CV IN." },
+    { "id": "shape", "label": "Shape", "type": "button", "options": ["Ramp (Red)", "Saw (Green)", "Triangle (Blue)", "Sine (Purple)", "Square (Pink)", "Stepped Random (Orange)", "Smooth Random (Yellow)"], "defaultValue": "Ramp (Red)", "description": "Dirección/forma de lectura de la señal capturada o forma del LFO interno." },
+    { "id": "hold", "label": "Hold", "type": "button", "options": ["OFF", "ON"], "description": "Activa o desactiva el bucle congelado." },
+    { "id": "reset", "label": "Reset", "type": "button", "description": "Alinea inmediatamente la fase de todas las salidas." }
+  ],
+  "normalizations": [],
+  "practicalNotes": [
+    "Con Spread en 12:00 (1x) y Phase en Full CCW, MultiMod entrega 8 copias idénticas de Signal IN.",
+    "Al ser un módulo basado en grabación/lectura DSP, no se recomienda para multiplicar señales de Pitch 1V/Oct de alta precisión; para Pitch usa un múltiple analógico bufferizado como el A-180-3."
+  ]
+}

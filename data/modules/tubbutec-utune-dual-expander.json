@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "tubbutec-utune-dual-expander",
+  "name": "Tubbutec µTune Dual Expander",
+  "manufacturer": "Tubbutec",
+  "category": "Quantizer / MIDI-CV Expander",
+  "hp": 2,
+  "revision": 1,
+  "lastReviewed": "2026-12-14",
+  "sources": ["µTune Dual Expander | tubbutec", "uTune User manual v. 2.06.pdf"],
+  "summary": "Expansor de 2 canales adicionales (CV-in, GATE-in, CV-out, GATE-out con DAC de 16 bits) alimentado por cable plano desde el Tubbutec µTune.",
+  "roleInSystem": "Amplía el µTune base de 2 a 4 voces/canales MIDI-CV o cuantización.",
+  "jacks": [
+    { "id": "cv-in-a", "label": "CV-in A (Ch. 3)", "direction": "input", "signalTypes": ["cv-pitch", "cv-mod"], "polarity": "unipolar-positive", "voltageRange": "0 a 10V", "description": "Entrada CV del canal adicional A (canal 3 en µTune)." },
+    { "id": "gate-in-a", "label": "GATE/FREQ-in A (Ch. 3)", "direction": "input", "signalTypes": ["gate", "trigger", "audio"], "polarity": "digital", "voltageRange": "0 a 15V", "description": "Entrada Gate o medición de frecuencia del canal A." },
+    { "id": "cv-out-a", "label": "CV-out A (Ch. 3)", "direction": "output", "signalTypes": ["cv-pitch", "cv-mod"], "polarity": "unipolar-positive", "voltageRange": "0 a 10V (16-bit DAC)", "description": "Salida CV de 16 bits del canal A (puede usarse para una 3.ª voz o para enviar CC/Velocity/Aftertouch MIDI)." },
+    { "id": "gate-out-a", "label": "GATE-out A (Ch. 3)", "direction": "output", "signalTypes": ["gate", "trigger", "clock"], "polarity": "digital", "voltageRange": "0V/5V o 0V/12V", "description": "Salida Gate/Clock del canal A (LED azul)." },
+    { "id": "cv-in-b", "label": "CV-in B (Ch. 4)", "direction": "input", "signalTypes": ["cv-pitch", "cv-mod"], "polarity": "unipolar-positive", "voltageRange": "0 a 10V", "description": "Entrada CV del canal adicional B (canal 4 en µTune)." },
+    { "id": "gate-in-b", "label": "GATE/FREQ-in B (Ch. 4)", "direction": "input", "signalTypes": ["gate", "trigger", "audio"], "polarity": "digital", "voltageRange": "0 a 15V", "description": "Entrada Gate o medición de frecuencia del canal B." },
+    { "id": "cv-out-b", "label": "CV-out B (Ch. 4)", "direction": "output", "signalTypes": ["cv-pitch", "cv-mod"], "polarity": "unipolar-positive", "voltageRange": "0 a 10V (16-bit DAC)", "description": "Salida CV de 16 bits del canal B." },
+    { "id": "gate-out-b", "label": "GATE-out B (Ch. 4)", "direction": "output", "signalTypes": ["gate", "trigger", "clock"], "polarity": "digital", "voltageRange": "0V/5V o 0V/12V", "description": "Salida Gate/Clock del canal B (LED rojo)." }
+  ],
+  "controls": [
+    { "id": "host-config", "label": "Configuración desde menú de µTune", "type": "menu", "description": "Todos los parámetros de los canales 3 y 4 se configuran directamente desde la pantalla del µTune principal." }
+  ],
+  "normalizations": [],
+  "practicalNotes": [
+    "IMPORTANTE: Nunca conectes ni desconectes el cable plano del expander mientras el µTune esté encendido.",
+    "Aunque tengas el expander en el rack, puedes desactivarlo en un proyecto de esta app si buscas documentar un patch pensado únicamente para el µTune base."
+  ]
+}

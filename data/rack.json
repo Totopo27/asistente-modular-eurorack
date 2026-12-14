@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "name": "Rack Principal de Byron",
+  "description": "Sistema Eurorack completo con voces Moog Mother-32, Make Noise N.U.S.S., cuantizador Tubbutec µTune y utilidades Doepfer.",
+  "instances": [
+    {
+      "instanceId": "mother-32-1",
+      "moduleId": "moog-mother-32",
+      "alias": "Mother-32 #1 (Voz 1)",
+      "active": true,
+      "order": 1,
+      "roleNote": "Voz analógica principal 1"
+    },
+    {
+      "instanceId": "mother-32-2",
+      "moduleId": "moog-mother-32",
+      "alias": "Mother-32 #2 (Voz 2)",
+      "active": true,
+      "order": 2,
+      "roleNote": "Voz analógica principal 2"
+    },
+    {
+      "instanceId": "mother-32-3",
+      "moduleId": "moog-mother-32",
+      "alias": "Mother-32 #3 (Utilidad / Control)",
+      "active": true,
+      "order": 3,
+      "roleNote": "Unidad auxiliar (VC MIX, LFO, EG, Multiple)"
+    },
+    {
+      "instanceId": "utune-1",
+      "moduleId": "tubbutec-utune",
+      "alias": "Tubbutec µTune",
+      "active": true,
+      "order": 4,
+      "roleNote": "Cuantizador microtonal e interfaz MIDI-CV"
+    },
+    {
+      "instanceId": "utune-expander-1",
+      "moduleId": "tubbutec-utune-dual-expander",
+      "alias": "µTune Dual Expander",
+      "active": false,
+      "order": 5,
+      "roleNote": "Expansión de canales 3 y 4 para µTune (desactivar si se trabaja solo con la unidad base)"
+    },
+    {
+      "instanceId": "maths-1",
+      "moduleId": "make-noise-maths",
+      "alias": "Make Noise Maths",
+      "active": true,
+      "order": 6
+    },
+    {
+      "instanceId": "multimod-1",
+      "moduleId": "make-noise-multimod",
+      "alias": "Make Noise MultiMod",
+      "active": true,
+      "order": 7
+    },
+    {
+      "instanceId": "multiwave-1",
+      "moduleId": "make-noise-multiwave",
+      "alias": "Make Noise MultiWAVE",
+      "active": true,
+      "order": 8
+    },
+    {
+      "instanceId": "polimaths-1",
+      "moduleId": "make-noise-polimaths",
+      "alias": "Make Noise PoliMATHS",
+      "active": true,
+      "order": 9
+    },
+    {
+      "instanceId": "qxg-1",
+      "moduleId": "make-noise-qxg",
+      "alias": "Make Noise QXG #1",
+      "active": true,
+      "order": 10
+    },
+    {
+      "instanceId": "qxg-2",
+      "moduleId": "make-noise-qxg",
+      "alias": "Make Noise QXG #2",
+      "active": true,
+      "order": 11
+    },
+    {
+      "instanceId": "qpas-1",
+      "moduleId": "make-noise-qpas",
+      "alias": "Make Noise QPAS",
+      "active": true,
+      "order": 12
+    },
+    {
+      "instanceId": "xoh-1",
+      "moduleId": "make-noise-xoh",
+      "alias": "Make Noise XOH",
+      "active": true,
+      "order": 13
+    },
+    {
+      "instanceId": "prsspnt-1",
+      "moduleId": "make-noise-prsspnt",
+      "alias": "Make Noise PrssPnt",
+      "active": true,
+      "order": 14
+    },
+    {
+      "instanceId": "a-180-3-1",
+      "moduleId": "doepfer-a-180-3",
+      "alias": "Doepfer A-180-3 (Buffered Mult)",
+      "active": true,
+      "order": 15
+    },
+    {
+      "instanceId": "a-180-2-1",
+      "moduleId": "doepfer-a-180-2",
+      "alias": "Doepfer A-180-2 (Passive Mult)",
+      "active": true,
+      "order": 16
+    },
+    {
+      "instanceId": "a-183-2-1",
+      "moduleId": "doepfer-a-183-2",
+      "alias": "Doepfer A-183-2 (Offset/Att/Pol)",
+      "active": true,
+      "order": 17
+    },
+    {
+      "instanceId": "a-185-2-1",
+      "moduleId": "doepfer-a-185-2",
+      "alias": "Doepfer A-185-2 (Precision Adder)",
+      "active": true,
+      "order": 18
+    },
+    {
+      "instanceId": "a-147-2-1",
+      "moduleId": "doepfer-a-147-2",
+      "alias": "Doepfer A-147-2 (VCDLFO)",
+      "active": true,
+      "order": 19
+    },
+    {
+      "instanceId": "a-141-4-1",
+      "moduleId": "doepfer-a-141-4",
+      "alias": "Doepfer A-141-4 (Quad VCADSR)",
+      "active": true,
+      "order": 20
+    },
+    {
+      "instanceId": "a-166-1",
+      "moduleId": "doepfer-a-166",
+      "alias": "Doepfer A-166 (Dual Logic)",
+      "active": true,
+      "order": 21
+    },
+    {
+      "instanceId": "a-135-2-1",
+      "moduleId": "doepfer-a-135-2",
+      "alias": "Doepfer A-135-2 (Quad VCA/Mixer)",
+      "active": true,
+      "order": 22
+    }
+  ]
+}

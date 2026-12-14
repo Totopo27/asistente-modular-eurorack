@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "make-noise-prsspnt",
+  "name": "Make Noise PrssPnt",
+  "manufacturer": "Make Noise",
+  "category": "Touch Controller",
+  "hp": 4,
+  "revision": 1,
+  "lastReviewed": "2026-12-14",
+  "sources": ["prsspnt-manual.pdf", "https://www.makenoisemusic.com/modules/prsspnt/"],
+  "summary": "Controlador táctil capacitivo/conductivo de un solo canal que genera simultáneamente presión continua, envolvente suavizada (Smooth Touch), Gate momentáneo y Gate alternado (Toggled).",
+  "roleInSystem": "Permite interpretación expresiva manual (vibrato al tacto, apertura de filtros o disparo de eventos/alternancia en vivo) con un solo dedo.",
+  "jacks": [
+    { "id": "pressure-out", "label": "Pressure Out", "direction": "output", "signalTypes": ["cv-mod"], "polarity": "unipolar-positive", "voltageRange": "~0 a +10V (depende de contacto y sensibilidad)", "description": "Voltaje positivo proporcional a la superficie de contacto y presión ejercida sobre la placa." },
+    { "id": "touch-gate-out", "label": "Touch Gate Out", "direction": "output", "signalTypes": ["gate"], "polarity": "digital", "voltageRange": "0V o +10V", "description": "Gate momentáneo: permanece en +10V mientras tocas la placa." },
+    { "id": "smooth-touch-out", "label": "Smooth Touch Function Out", "direction": "output", "signalTypes": ["cv-mod"], "polarity": "unipolar-positive", "voltageRange": "~0 a +8V", "description": "Función suavizada derivada del contacto y moldeada por Slew y Sensitivity." },
+    { "id": "toggled-gate-out", "label": "Toggled Gate Out", "direction": "output", "signalTypes": ["gate"], "polarity": "digital", "voltageRange": "0V o +10V", "description": "Alterna entre +10V y 0V en cada toque sucesivo (útil como interruptor con enclavamiento)." }
+  ],
+  "controls": [
+    { "id": "touch-plate", "label": "Touch Plate", "type": "touchplate", "description": "Placa de cobre sensible al tacto humano (requiere manos limpias y descubiertas)." },
+    { "id": "sensitivity", "label": "Sensitivity", "type": "knob", "description": "Ajuste fino de sensibilidad de Pressure y Smooth Touch." },
+    { "id": "slew", "label": "Slew", "type": "knob", "description": "Controla el tiempo de caída/suavizado de la salida Smooth Touch Function." },
+    { "id": "digit-trimmer", "label": "Digit Trimmer (PCB)", "type": "jumper", "defaultValue": "40% CW", "description": "Trimmer interno lateral para compensar piel seca/húmeda o montaje del case (ajustar solo con el módulo apagado)." }
+  ],
+  "normalizations": [],
+  "practicalNotes": [
+    "Un toque ligero en la parte superior dispara los Gates sin generar mucha presión; apoyar más superficie del dedo incrementa Pressure Out.",
+    "La salida Toggled Gate Out permite activar o desactivar rutas de modulación (ej. abrir un VCA de vibrato o cambiar modos) con toques sucesivos."
+  ]
+}

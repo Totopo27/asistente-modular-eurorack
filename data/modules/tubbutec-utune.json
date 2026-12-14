@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "tubbutec-utune",
+  "name": "Tubbutec µTune",
+  "manufacturer": "Tubbutec",
+  "category": "Quantizer / MIDI-CV / Microtonal",
+  "hp": 8,
+  "revision": 1,
+  "lastReviewed": "2026-12-14",
+  "sources": ["uTune User manual v. 2.06.pdf", "µTune | tubbutec"],
+  "summary": "Cuantizador microtonal de 2 canales con DAC de 16 bits, interfaz MIDI a CV/Gate (USB y DIN), router MIDI, afinador y calibración de VCO.",
+  "roleInSystem": "Convierte notas MIDI (p. ej. desde MOTU M6 por DIN) o CV analógico en voltajes precisos de 1V/Oct microtonales o temperados con asignación de voces duofónica o expandible.",
+  "jacks": [
+    { "id": "midi-din-in", "label": "MIDI IN (DIN)", "direction": "input", "signalTypes": ["midi"], "polarity": "digital", "group": "MIDI", "description": "Entrada MIDI DIN de 5 pines para recibir notas, reloj, pitch bend y CC." },
+    { "id": "midi-din-out", "label": "MIDI OUT (DIN)", "direction": "output", "signalTypes": ["midi"], "polarity": "digital", "group": "MIDI", "description": "Salida MIDI DIN (soporta MIDI Thru/Merge y salida microtonal)." },
+    { "id": "cv-in-1", "label": "CV-in 1", "direction": "input", "signalTypes": ["cv-pitch", "cv-mod"], "polarity": "unipolar-positive", "voltageRange": "0 a 10V", "group": "Canal 1", "description": "Entrada CV del canal 1 para cuantizar, transponer o desplazar escala." },
+    { "id": "gate-in-1", "label": "GATE-in 1", "direction": "input", "signalTypes": ["gate", "trigger", "audio"], "polarity": "digital", "voltageRange": "0 a 15V (High > 1.5V)", "group": "Canal 1", "description": "Entrada Gate/Trigger del canal 1 o medición de frecuencia del VCO para el afinador." },
+    { "id": "cv-out-1", "label": "CV-out 1", "direction": "output", "signalTypes": ["cv-pitch", "cv-mod"], "polarity": "unipolar-positive", "voltageRange": "0 a 10V (16-bit DAC)", "group": "Canal 1", "description": "Salida principal de pitch (o velocity/aftertouch/CC según configuración) del canal 1." },
+    { "id": "gate-out-1", "label": "GATE-out 1", "direction": "output", "signalTypes": ["gate", "trigger", "clock"], "polarity": "digital", "voltageRange": "0V/5V o 0V/12V (jumper interno)", "group": "Canal 1", "description": "Salida Gate MIDI, reloj MIDI o trigger automático del canal 1." },
+    { "id": "cv-in-2", "label": "CV-in 2", "direction": "input", "signalTypes": ["cv-pitch", "cv-mod"], "polarity": "unipolar-positive", "voltageRange": "0 a 10V", "group": "Canal 2", "description": "Entrada CV del canal 2." },
+    { "id": "gate-in-2", "label": "GATE-in 2", "direction": "input", "signalTypes": ["gate", "trigger", "audio"], "polarity": "digital", "voltageRange": "0 a 15V (High > 1.5V)", "group": "Canal 2", "description": "Entrada Gate/Trigger o afinador del canal 2." },
+    { "id": "cv-out-2", "label": "CV-out 2", "direction": "output", "signalTypes": ["cv-pitch", "cv-mod"], "polarity": "unipolar-positive", "voltageRange": "0 a 10V (16-bit DAC)", "group": "Canal 2", "description": "Salida de pitch (o controlador MIDI) del canal 2." },
+    { "id": "gate-out-2", "label": "GATE-out 2", "direction": "output", "signalTypes": ["gate", "trigger", "clock"], "polarity": "digital", "voltageRange": "0V/5V o 0V/12V (jumper interno)", "group": "Canal 2", "description": "Salida Gate/Clock/Trigger del canal 2." }
+  ],
+  "controls": [
+    { "id": "assign-mode", "label": "MIDI Assign Mode", "type": "menu", "options": ["Cycle Unique", "Cycle", "Stacking", "Mono/Unison", "Random"], "defaultValue": "Cycle Unique", "description": "Esquema de asignación polifónica cuando varios canales comparten el mismo canal MIDI. Cycle Unique reutiliza la misma voz al repetir una nota y rota al tocar notas distintas." },
+    { "id": "note-routing", "label": "MIDI Note Routing", "type": "menu", "options": ["DIN -> CV", "USB -> CV", "DIN+USB -> CV"], "defaultValue": "DIN -> CV", "description": "Define qué entradas MIDI llegan al asignador CV/Gate de µTune." },
+    { "id": "gate-voltage-jumper", "label": "Jumper Nivel de Gate (PCB)", "type": "jumper", "options": ["0V/5V", "0V/12V"], "description": "Define si GATE-out entrega +5V o +12V cuando está activo (el manual v2.06 menciona la opción pero no muestra su ubicación física)." },
+    { "id": "scale-select", "label": "Escala activa (TUN)", "type": "menu", "defaultValue": "12-TET", "description": "Escala cargada desde tarjeta SD (.scl) o editor interno." },
+    { "id": "bender-range", "label": "In Bender Range", "type": "menu", "range": "0 a ±12 semitonos", "description": "Rango de Pitch Bend MIDI entrante." }
+  ],
+  "normalizations": [],
+  "practicalNotes": [
+    "Si conectas cables en CV-in o GATE-in, µTune cambia automáticamente su configuración de I/O según la detección de plug-in (Both unplugged, CV-in plugged, GATE-in plugged, Both plugged).",
+    "Para polifonía de 2 voces por MIDI DIN, configura Canal 1 y Canal 2 con el mismo Midi in chan en Input Config.",
+    "µTune no genera voltajes negativos (rango 0V a 10V); si necesitas bajar octavas usa un sumador como el A-185-2 o ajusta Middle Note/Voltage."
+  ]
+}

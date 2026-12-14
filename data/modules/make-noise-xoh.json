@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "make-noise-xoh",
+  "name": "Make Noise XOH",
+  "manufacturer": "Make Noise",
+  "category": "N.U.S.S. / Stereo Output Mixer & Headphone Amp",
+  "hp": 4,
+  "revision": 1,
+  "lastReviewed": "2026-12-14",
+  "sources": ["xoh-manual.pdf"],
+  "summary": "Mezclador estéreo de salida con dos canales estéreo (ChA y ChB), conversión de nivel modular (~10 Vpp) a nivel de línea para interfaz de audio y amplificador de audífonos.",
+  "roleInSystem": "Etapa final del rack: adapta la señal caliente Eurorack hacia las entradas de línea de tu MOTU M6 sin distorsionar y permite monitoreo por audífonos.",
+  "jacks": [
+    { "id": "cha-l", "label": "ChA Left In (Mono)", "direction": "input", "signalTypes": ["audio"], "polarity": "audio", "voltageRange": "~10Vpp modular", "description": "Entrada izquierda del canal A; normalizada a ChA Right para señales mono." },
+    { "id": "cha-r", "label": "ChA Right In", "direction": "input", "signalTypes": ["audio"], "polarity": "audio", "voltageRange": "~10Vpp modular", "description": "Entrada derecha del canal A." },
+    { "id": "chb-l", "label": "ChB Left In (Mono)", "direction": "input", "signalTypes": ["audio"], "polarity": "audio", "voltageRange": "~10Vpp modular", "description": "Entrada izquierda del canal B; normalizada a ChB Right para señales mono." },
+    { "id": "chb-r", "label": "ChB Right In", "direction": "input", "signalTypes": ["audio"], "polarity": "audio", "voltageRange": "~10Vpp modular", "description": "Entrada derecha del canal B." },
+    { "id": "line-out-l", "label": "Line Out L", "direction": "output", "signalTypes": ["audio"], "polarity": "audio", "voltageRange": "Nivel de línea", "description": "Salida izquierda optimizada para interfaz de audio (ej. MOTU M6) o consola." },
+    { "id": "line-out-r", "label": "Line Out R", "direction": "output", "signalTypes": ["audio"], "polarity": "audio", "voltageRange": "Nivel de línea", "description": "Salida derecha a nivel de línea." },
+    { "id": "phones-out", "label": "Headphone Out (TRS)", "direction": "output", "signalTypes": ["audio"], "polarity": "audio", "description": "Salida estéreo TRS para audífonos (limpia hasta ~3:00; LED OVL indica recorte)." }
+  ],
+  "controls": [
+    { "id": "cha-level", "label": "ChA Level", "type": "knob", "description": "Volumen del canal estéreo A." },
+    { "id": "chb-level", "label": "ChB Level", "type": "knob", "description": "Volumen del canal estéreo B." },
+    { "id": "phones-level", "label": "Headphone Level", "type": "knob", "description": "Volumen de la salida de audífonos." }
+  ],
+  "normalizations": [
+    { "sourceJack": "cha-l", "targetJack": "cha-r", "brokenBy": "cha-r", "note": "Conectar solo ChA Left envía la señal mono a ambos canales L y R." },
+    { "sourceJack": "chb-l", "targetJack": "chb-r", "brokenBy": "chb-r", "note": "Conectar solo ChB Left envía la señal mono a ambos canales L y R." }
+  ],
+  "practicalNotes": [
+    "Es el punto ideal para sumar las dos voces Mother-32 (ej. Voz 1 en ChA Left, Voz 2 en ChB Left) o la salida estéreo de QPAS/QXG antes de entrar a la MOTU M6."
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "doepfer-a-183-2",
+  "name": "Doepfer A-183-2",
+  "manufacturer": "Doepfer",
+  "category": "Offset / Attenuator / Polarizer",
+  "hp": 4,
+  "revision": 1,
+  "lastReviewed": "2026-12-14",
+  "sources": ["A-183-2"],
+  "summary": "Generador de voltaje fijo (Offset) sumado a un atenuador/polarizador de entrada, con dos jacks de salida conectados en paralelo.",
+  "roleInSystem": "Desplaza señales bipolares (como un LFO de ±4V) para volverlas unipolares positivas (0V a +4V) o invierte y atenúa voltajes de control.",
+  "jacks": [
+    { "id": "in", "label": "In", "direction": "input", "signalTypes": ["cv-mod", "cv-pitch", "audio"], "polarity": "bipolar", "description": "Señal entrante que pasa por Att./Pol. antes de sumarse al voltaje fijo de Offset." },
+    { "id": "out-1", "label": "Out 1", "direction": "output", "signalTypes": ["cv-mod", "cv-pitch", "audio"], "polarity": "bipolar", "description": "Salida 1 (conectada en paralelo con Out 2): entrega Offset + señal atenuada/polarizada." },
+    { "id": "out-2", "label": "Out 2", "direction": "output", "signalTypes": ["cv-mod", "cv-pitch", "audio"], "polarity": "bipolar", "description": "Salida 2 en paralelo con Out 1 (útil para enviar a destino y monitor LED a la vez)." }
+  ],
+  "controls": [
+    { "id": "offset", "label": "Offset", "type": "knob", "range": "0 a +5V (JP3 arriba) o -5V a +5V (JP3 abajo)", "description": "Voltaje continuo fijo que se suma después del atenuador/polarizador." },
+    { "id": "mode", "label": "Att. / Pol. Switch", "type": "switch", "options": ["Att.", "Pol."], "defaultValue": "Att.", "description": "Att. = atenuador de 0 a +1; Pol. = polarizador de -1 a +1 (cero en 12:00)." },
+    { "id": "level", "label": "Att. / Pol.", "type": "knob", "range": "0 a +1 (Att.) / -1 a +1 (Pol.)", "description": "Controla amplitud (y polaridad en modo Pol.) de la señal en In." },
+    { "id": "jp3-jumper", "label": "JP3 Offset Range (PCB)", "type": "jumper", "options": ["0...+5V (Superior)", "-5V...+5V (Inferior)"], "description": "Selecciona el rango del control Offset." }
+  ],
+  "normalizations": [],
+  "practicalNotes": [
+    "CLAVE: El Offset se suma DESPUÉS del atenuador Att./Pol. Si vas a usar un VCA de Delay (como el del A-147-2), coloca el A-183-2 ANTES del VCA In para que el Offset no quede sonando fijo cuando el VCA esté cerrado."
+  ]
+}

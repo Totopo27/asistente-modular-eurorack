@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "doepfer-a-185-2",
+  "name": "Doepfer A-185-2",
+  "manufacturer": "Doepfer",
+  "category": "Precision CV Adder",
+  "hp": 6,
+  "revision": 1,
+  "lastReviewed": "2026-12-14",
+  "sources": ["A-185-2", "A185_2_trimming_potentiometers_and_jumpers.pdf"],
+  "summary": "Sumador de voltaje de precisión (resistencias al 0.1%, ganancia exacta 1.000) con 1 entrada atenuada y 3 entradas unitarias, cada una con switch + / 0 / - y normalización interna a +1V.",
+  "roleInSystem": "Suma Pitch 1V/Oct + transposición por octavas o modulación de pitch sin desafinar escalas.",
+  "jacks": [
+    { "id": "in-1", "label": "In 1 (Atenuada)", "direction": "input", "signalTypes": ["cv-mod", "cv-pitch"], "polarity": "bipolar", "voltageRange": "Normalizado a +1V", "description": "Entrada con atenuador logarítmico Lev. 1 (ideal para vibrato o afinación fina)." },
+    { "id": "in-2", "label": "In 2 (1:1)", "direction": "input", "signalTypes": ["cv-pitch", "cv-mod"], "polarity": "bipolar", "voltageRange": "Normalizado a +1V", "description": "Entrada de ganancia exacta 1.000 para señales 1V/Oct." },
+    { "id": "in-3", "label": "In 3 (1:1)", "direction": "input", "signalTypes": ["cv-pitch", "cv-mod"], "polarity": "bipolar", "voltageRange": "Normalizado a +1V", "description": "Entrada de ganancia exacta 1.000." },
+    { "id": "in-4", "label": "In 4 (1:1)", "direction": "input", "signalTypes": ["cv-pitch", "cv-mod"], "polarity": "bipolar", "voltageRange": "Normalizado a +1V", "description": "Entrada de ganancia exacta 1.000." },
+    { "id": "out-pos-1", "label": "Out (+) 1", "direction": "output", "signalTypes": ["cv-pitch", "cv-mod"], "polarity": "bipolar", "description": "Salida sumada no invertida 1." },
+    { "id": "out-pos-2", "label": "Out (+) 2", "direction": "output", "signalTypes": ["cv-pitch", "cv-mod"], "polarity": "bipolar", "description": "Salida sumada no invertida 2." },
+    { "id": "out-pos-3", "label": "Out (+) 3", "direction": "output", "signalTypes": ["cv-pitch", "cv-mod"], "polarity": "bipolar", "description": "Salida sumada no invertida 3." },
+    { "id": "out-neg", "label": "Out (-) Invertida", "direction": "output", "signalTypes": ["cv-pitch", "cv-mod"], "polarity": "bipolar", "description": "Salida sumada con polaridad invertida." }
+  ],
+  "controls": [
+    { "id": "lev-1", "label": "Lev. 1", "type": "knob", "range": "0 a 1 (curva logarítmica)", "description": "Atenuador para In 1 (o ajuste fino de 0 a ±1V si In 1 está vacío)." },
+    { "id": "sw-1", "label": "Switch 1 (+ / 0 / -)", "type": "switch", "options": ["-", "0 (Off)", "+"], "defaultValue": "0 (Off)", "description": "Suma (+), anula (0) o resta (-) In 1." },
+    { "id": "sw-2", "label": "Switch 2 (+ / 0 / -)", "type": "switch", "options": ["-", "0 (Off)", "+"], "defaultValue": "0 (Off)", "description": "Suma (+), anula (0) o resta (-) In 2 (+1V por defecto si está vacío)." },
+    { "id": "sw-3", "label": "Switch 3 (+ / 0 / -)", "type": "switch", "options": ["-", "0 (Off)", "+"], "defaultValue": "0 (Off)", "description": "Suma (+), anula (0) o resta (-) In 3." },
+    { "id": "sw-4", "label": "Switch 4 (+ / 0 / -)", "type": "switch", "options": ["-", "0 (Off)", "+"], "defaultValue": "0 (Off)", "description": "Suma (+), anula (0) o resta (-) In 4." }
+  ],
+  "normalizations": [],
+  "practicalNotes": [
+    "Toda entrada sin cable conectado aporta +1V internos si su interruptor está en '+' o '-1V' si está en '-'. Pon en centro '0' cualquier canal que no estés usando.",
+    "No dejes un cable conectado en una entrada con el otro extremo suelto al aire: sus entradas de alta impedancia captarán ruido aleatorio."
+  ]
+}

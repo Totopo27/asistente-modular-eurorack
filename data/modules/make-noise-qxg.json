@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "make-noise-qxg",
+  "name": "Make Noise QXG (Quad Stereo Gate)",
+  "manufacturer": "Make Noise",
+  "category": "N.U.S.S. / Quad Low Pass Gate & Stereo Mixer",
+  "hp": 12,
+  "revision": 1,
+  "lastReviewed": "2026-12-14",
+  "sources": ["qxg-manual.pdf"],
+  "summary": "Cuatro Low Pass Gates analógicos (sin vactrols, con respuesta seleccionable Slow tipo vactrol o Fast) integrados en un mezclador estéreo con panorama dinámico XPREAD y entradas Aux.",
+  "roleInSystem": "Moldea la dinámica y brillo natural de hasta 4 señales por unidad (o 8 usando dos QXG encadenados por Aux) y las reparte en estéreo.",
+  "jacks": [
+    { "id": "sig-in-1", "label": "Signal In 1", "direction": "input", "signalTypes": ["audio", "cv-mod"], "polarity": "audio", "group": "Canales 1-4", "description": "Entrada de audio/señal del LPG 1 (normalizada al header trasero si está conectado a MultiWAVE)." },
+    { "id": "sig-in-2", "label": "Signal In 2", "direction": "input", "signalTypes": ["audio", "cv-mod"], "polarity": "audio", "group": "Canales 1-4", "description": "Entrada del LPG 2." },
+    { "id": "sig-in-3", "label": "Signal In 3", "direction": "input", "signalTypes": ["audio", "cv-mod"], "polarity": "audio", "group": "Canales 1-4", "description": "Entrada del LPG 3." },
+    { "id": "sig-in-4", "label": "Signal In 4", "direction": "input", "signalTypes": ["audio", "cv-mod"], "polarity": "audio", "group": "Canales 1-4", "description": "Entrada del LPG 4." },
+    { "id": "ctrl-in-1", "label": "Control In 1", "direction": "input", "signalTypes": ["cv-mod", "gate"], "polarity": "unipolar-positive", "group": "Canales 1-4", "description": "Abre amplitud y filtro paso bajo del canal 1 (normalizado al header trasero de PoliMATHS)." },
+    { "id": "ctrl-in-2", "label": "Control In 2", "direction": "input", "signalTypes": ["cv-mod", "gate"], "polarity": "unipolar-positive", "group": "Canales 1-4", "description": "Control del LPG 2." },
+    { "id": "ctrl-in-3", "label": "Control In 3", "direction": "input", "signalTypes": ["cv-mod", "gate"], "polarity": "unipolar-positive", "group": "Canales 1-4", "description": "Control del LPG 3." },
+    { "id": "ctrl-in-4", "label": "Control In 4", "direction": "input", "signalTypes": ["cv-mod", "gate"], "polarity": "unipolar-positive", "group": "Canales 1-4", "description": "Control del LPG 4." },
+    { "id": "ch-out-1", "label": "Channel 1 Out", "direction": "output", "signalTypes": ["audio", "cv-mod"], "polarity": "audio", "group": "Canales 1-4", "description": "Salida individual del canal 1; al conectarla retira el canal del Mix estéreo." },
+    { "id": "ch-out-2", "label": "Channel 2 Out", "direction": "output", "signalTypes": ["audio", "cv-mod"], "polarity": "audio", "group": "Canales 1-4", "description": "Salida individual del canal 2; retira el canal del Mix." },
+    { "id": "ch-out-3", "label": "Channel 3 Out", "direction": "output", "signalTypes": ["audio", "cv-mod"], "polarity": "audio", "group": "Canales 1-4", "description": "Salida individual del canal 3; retira el canal del Mix." },
+    { "id": "ch-out-4", "label": "Channel 4 Out", "direction": "output", "signalTypes": ["audio", "cv-mod"], "polarity": "audio", "group": "Canales 1-4", "description": "Salida individual del canal 4; retira el canal del Mix." },
+    { "id": "aux-l", "label": "Aux In L (Mono)", "direction": "input", "signalTypes": ["audio"], "polarity": "audio", "group": "Estéreo", "description": "Entrada auxiliar izquierda (normalizada a Aux R para mono); ideal para encadenar dos QXG." },
+    { "id": "aux-r", "label": "Aux In R", "direction": "input", "signalTypes": ["audio"], "polarity": "audio", "group": "Estéreo", "description": "Entrada auxiliar derecha." },
+    { "id": "xpread-cv", "label": "XPREAD CV In", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "group": "Estéreo", "description": "Modula la apertura panorámica de los 4 canales." },
+    { "id": "mix-l", "label": "Mix Out L", "direction": "output", "signalTypes": ["audio"], "polarity": "audio", "group": "Estéreo", "description": "Salida izquierda de la mezcla estéreo." },
+    { "id": "mix-r", "label": "Mix Out R", "direction": "output", "signalTypes": ["audio"], "polarity": "audio", "group": "Estéreo", "description": "Salida derecha de la mezcla estéreo." }
+  ],
+  "controls": [
+    { "id": "ctrl-1", "label": "CTRL 1", "type": "knob", "description": "Nivel de apertura o atenuador de Control In 1." },
+    { "id": "ctrl-2", "label": "CTRL 2", "type": "knob", "description": "Nivel de apertura o atenuador de Control In 2." },
+    { "id": "ctrl-3", "label": "CTRL 3", "type": "knob", "description": "Nivel de apertura o atenuador de Control In 3." },
+    { "id": "ctrl-4", "label": "CTRL 4", "type": "knob", "description": "Nivel de apertura o atenuador de Control In 4." },
+    { "id": "xpread", "label": "XPREAD", "type": "knob", "defaultValue": "12:00", "description": "12:00 = todo al centro; CW/CCW distribuye los 4 canales en el campo estéreo." },
+    { "id": "xpread-att", "label": "XPREAD CV Attenuverter", "type": "attenuverter", "defaultValue": "12:00", "description": "Cantidad y polaridad de XPREAD CV In." },
+    { "id": "vactrol-btn", "label": "Vactrol Mode", "type": "button", "options": ["OFF (Fast)", "ON (Slow Vactrol)"], "description": "Elige entre decaimiento lento orgánico tipo vactrol o respuesta rápida precisa." }
+  ],
+  "normalizations": [
+    { "sourceJack": "ch-out-1", "targetJack": "mix-l", "brokenBy": "ch-out-1", "note": "Conectar Channel 1 Out retira el canal 1 de las salidas Mix L/R." },
+    { "sourceJack": "ch-out-2", "targetJack": "mix-l", "brokenBy": "ch-out-2", "note": "Conectar Channel 2 Out retira el canal 2 de las salidas Mix L/R." },
+    { "sourceJack": "ch-out-3", "targetJack": "mix-r", "brokenBy": "ch-out-3", "note": "Conectar Channel 3 Out retira el canal 3 de las salidas Mix L/R." },
+    { "sourceJack": "ch-out-4", "targetJack": "mix-r", "brokenBy": "ch-out-4", "note": "Conectar Channel 4 Out retira el canal 4 de las salidas Mix L/R." },
+    { "sourceJack": "aux-l", "targetJack": "aux-r", "brokenBy": "aux-r", "note": "Aux In L se copia a Aux In R si Aux In R está vacío." }
+  ],
+  "practicalNotes": [
+    "Para encadenar tus dos QXG en un bus de 8 canales, conecta Mix Out L/R del QXG #1 en Aux In L/R del QXG #2."
+  ]
+}

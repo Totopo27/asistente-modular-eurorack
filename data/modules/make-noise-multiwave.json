@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "make-noise-multiwave",
+  "name": "Make Noise MultiWAVE",
+  "manufacturer": "Make Noise",
+  "category": "N.U.S.S. / Polyphonic Wavetable Oscillator",
+  "hp": 14,
+  "revision": 1,
+  "lastReviewed": "2026-12-14",
+  "sources": ["multiwave-manual.pdf", "New Universal Skiff System – Make Noise Music"],
+  "summary": "Oscilador polifónico dual wavetable de 8 canales (Osc A y Osc B por canal) con activación dinámica, diseminación de modulación (Modulation Dissemination), Spread y submezclas.",
+  "roleInSystem": "Núcleo oscilador de 8 voces del sistema N.U.S.S.; puede controlarse por CV, por Channel Index desde PoliMATHS o por MIDI/MPE vía USB-C del skiff.",
+  "jacks": [
+    { "id": "activate-in", "label": "Activate In", "direction": "input", "signalTypes": ["gate", "trigger", "clock"], "polarity": "digital", "description": "Al subir el flanco, activa los canales seleccionados por Span y actualiza la diseminación de modulación." },
+    { "id": "accumulate-in", "label": "Accumulate In", "direction": "input", "signalTypes": ["gate"], "polarity": "digital", "description": "Retiene las activaciones pendientes (LED naranja) hasta que recibe un Gate aquí." },
+    { "id": "reset-in", "label": "Reset In", "direction": "input", "signalTypes": ["trigger", "gate"], "polarity": "digital", "description": "Reinicia la secuencia de canales según el Span Mode activo." },
+    { "id": "span-cv", "label": "Span CV In", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "description": "Modula el parámetro Span o recibe Channel Index Out de otro módulo N.U.S.S." },
+    { "id": "ch-index-out", "label": "Channel Index Out", "direction": "output", "signalTypes": ["cv-mod"], "polarity": "bipolar", "description": "Envía el índice del canal recién activado para sincronizar PoliMATHS o MultiMod." },
+    { "id": "spread-cv", "label": "Spread CV In", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "description": "Controla por voltaje el Spread global entre los 8 canales." },
+    { "id": "a-wave-cv", "label": "A-Wave CV In", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "description": "Modula la posición wavetable de Osc A (al conectarlo, usa Modulation Dissemination en lugar de Spread)." },
+    { "id": "a-pitch-cv", "label": "A-Pitch CV In (Exp)", "direction": "input", "signalTypes": ["cv-pitch"], "polarity": "bipolar", "description": "Entrada 1V/Oct para Osc A cuando Follow está desactivado y su atenuvertidor en Full CW." },
+    { "id": "b-voct-in", "label": "B V/Oct In", "direction": "input", "signalTypes": ["cv-pitch"], "polarity": "bipolar", "description": "Entrada principal 1V/Oct de diseminación por canal para Osc B (y Osc A si Follow está activo)." },
+    { "id": "transpose-in", "label": "TRPS. Transpose In", "direction": "input", "signalTypes": ["cv-pitch"], "polarity": "bipolar", "description": "Entrada 1V/Oct en vivo que transpone los 8 canales simultáneamente." },
+    { "id": "glide-cv", "label": "Glide CV In", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "description": "Modula el tiempo de portamento." },
+    { "id": "b-wave-cv", "label": "B-Wave CV In", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "description": "Modula la posición wavetable de Osc B por Modulation Dissemination." },
+    { "id": "mod-time-cv", "label": "Mod Time CV In", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "description": "Modula la velocidad del modulador interno de wavetable." },
+    { "id": "blend-cv", "label": "Blend CV In", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "description": "Modula en vivo el balance entre Osc A y Osc B." },
+    { "id": "detune-cv", "label": "Detune CV In", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "description": "Modula en vivo la desafinación o dispersión armónica de los 8 canales." },
+    { "id": "out-1", "label": "Channel 1 Out", "direction": "output", "signalTypes": ["audio"], "polarity": "audio", "group": "Salidas 1-8", "description": "Salida de audio del canal 1." },
+    { "id": "out-2", "label": "Channel 2 Out", "direction": "output", "signalTypes": ["audio"], "polarity": "audio", "group": "Salidas 1-8", "description": "Salida de audio del canal 2." },
+    { "id": "out-3", "label": "Channel 3 Out", "direction": "output", "signalTypes": ["audio"], "polarity": "audio", "group": "Salidas 1-8", "description": "Salida de audio del canal 3." },
+    { "id": "out-4", "label": "Channel 4 Out", "direction": "output", "signalTypes": ["audio"], "polarity": "audio", "group": "Salidas 1-8", "description": "Salida de audio del canal 4." },
+    { "id": "out-5", "label": "Channel 5 Out", "direction": "output", "signalTypes": ["audio"], "polarity": "audio", "group": "Salidas 1-8", "description": "Salida de audio del canal 5 (o submezcla cuando Summing está activo en Página 2)." },
+    { "id": "out-6", "label": "Channel 6 Out", "direction": "output", "signalTypes": ["audio"], "polarity": "audio", "group": "Salidas 1-8", "description": "Salida de audio del canal 6 (o submezcla en Página 2)." },
+    { "id": "out-7", "label": "Channel 7 Out", "direction": "output", "signalTypes": ["audio"], "polarity": "audio", "group": "Salidas 1-8", "description": "Salida de audio del canal 7 (o submezcla en Página 2)." },
+    { "id": "out-8", "label": "Channel 8 Out", "direction": "output", "signalTypes": ["audio"], "polarity": "audio", "group": "Salidas 1-8", "description": "Salida de audio del canal 8 (o mezcla total en Página 2)." }
+  ],
+  "controls": [
+    { "id": "span", "label": "Span", "type": "knob", "defaultValue": "12:00", "description": "Selecciona canales (Channel Index), paso de rotación (Round) o divisiones." },
+    { "id": "mode-btn", "label": "Mode (Span Mode)", "type": "button", "options": ["Channel Index (White)", "Round (Yellow)", "Parallel (Blue)"], "description": "Define cómo se activan los 8 canales." },
+    { "id": "spread", "label": "Spread", "type": "knob", "defaultValue": "12:00", "description": "Distribuye variaciones de parámetros entre los 8 canales." },
+    { "id": "follow-btn", "label": "Follow Mode", "type": "button", "description": "Hace que Osc A siga el pitch de Osc B (detune, octavas, intervalos) o quede libre." },
+    { "id": "blend", "label": "Blend", "type": "knob", "description": "Mezcla entre Osc A y Osc B." },
+    { "id": "detune", "label": "Detune", "type": "knob", "description": "Desafina los 8 canales desde unísono hasta serie armónica en Full CW." },
+    { "id": "glide", "label": "Glide", "type": "knob", "description": "Portamento en los cambios de pitch al activarse cada canal." }
+  ],
+  "normalizations": [],
+  "practicalNotes": [
+    "Si conectas Channel Index Out de MultiWAVE a Span CV In de PoliMATHS (en modo Channel Index, Span en 12:00 y Span Attenuverter en Full CW), ambos módulos activan siempre la misma voz al unísono.",
+    "Sus 8 salidas pueden enviarse internamente por header trasero a un par de QXG; conectar cables frontales en QXG reemplaza el enlace interno."
+  ]
+}

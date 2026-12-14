@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "doepfer-a-180-2",
+  "name": "Doepfer A-180-2",
+  "manufacturer": "Doepfer",
+  "category": "Passive Multiples",
+  "hp": 2,
+  "revision": 1,
+  "lastReviewed": "2026-12-14",
+  "sources": ["A-180"],
+  "summary": "Múltiple pasivo compacto de 8 jacks divididos de fábrica en dos grupos independientes de 4 jacks interconectados (o 1 de 8 mediante puente de soldadura).",
+  "roleInSystem": "Duplica señales digitales (Gates, Triggers, Clocks), modulaciones no críticas o audio sin consumir energía de la fuente.",
+  "jacks": [
+    { "id": "grp1-1", "label": "Grupo 1 — Jack 1", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "audio"], "polarity": "passive", "group": "Grupo 1", "description": "Cualquier jack del Grupo 1 se conecta pasivamente en paralelo con los otros 3 del Grupo 1." },
+    { "id": "grp1-2", "label": "Grupo 1 — Jack 2", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "audio"], "polarity": "passive", "group": "Grupo 1", "description": "Jack paralelo del Grupo 1." },
+    { "id": "grp1-3", "label": "Grupo 1 — Jack 3", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "audio"], "polarity": "passive", "group": "Grupo 1", "description": "Jack paralelo del Grupo 1." },
+    { "id": "grp1-4", "label": "Grupo 1 — Jack 4", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "audio"], "polarity": "passive", "group": "Grupo 1", "description": "Jack paralelo del Grupo 1." },
+    { "id": "grp2-1", "label": "Grupo 2 — Jack 1", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "audio"], "polarity": "passive", "group": "Grupo 2", "description": "Jack paralelo del Grupo 2." },
+    { "id": "grp2-2", "label": "Grupo 2 — Jack 2", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "audio"], "polarity": "passive", "group": "Grupo 2", "description": "Jack paralelo del Grupo 2." },
+    { "id": "grp2-3", "label": "Grupo 2 — Jack 3", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "audio"], "polarity": "passive", "group": "Grupo 2", "description": "Jack paralelo del Grupo 2." },
+    { "id": "grp2-4", "label": "Grupo 2 — Jack 4", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "audio"], "polarity": "passive", "group": "Grupo 2", "description": "Jack paralelo del Grupo 2." }
+  ],
+  "controls": [],
+  "normalizations": [],
+  "practicalNotes": [
+    "No conectes dos salidas activas al mismo grupo de 4 jacks: usa siempre 1 salida y hasta 3 entradas por grupo.",
+    "Para dividir Pitch 1V/Oct hacia varios VCOs, Doepfer recomienda el múltiple bufferizado (A-180-3 o A-185-2) en lugar del pasivo A-180-2."
+  ]
+}
