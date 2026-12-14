@@ -19,8 +19,8 @@ Branch: feat/eurorack-patch-assistant | Delivery: ask-on-risk | Test runner: npx
 
 - [x] **T1** (`S1, S3`) — Route: `inline` — Initialize Vite + React + TypeScript + Tailwind + Vitest + React Flow + local Node file-persistence API + `core/types` schemas and `data/rack.json` — Status: `done` (GREEN: `tests/modules.test.ts`)
 - [x] **T2** (`S3, S4`) — Route: `inline` — Author all 18 real hardware `ModuleSpec` JSON files in `data/modules/` grounded in NotebookLM manuals + validation tests — Status: `done` (19 models incl. PrssPnt; GREEN: 3/3 tests pass)
-- [ ] **T3** (`S2, S5, S6, S7`) — Route: `inline` — Build `src/core/` deterministic engine (graph/ordering, advisory verifier, explainer, offline designer/adapter, Markdown/Mermaid exporter) with TDD unit tests — Status: `in_progress`
-- [ ] **T4** (`S2, S3, S4, S7`) — Route: `inline` — Build local Express/Node persistence server (`src/server/`) for reading/updating `data/modules/`, `data/rack.json`, and `data/patches/` + seed initial Cycle Unique Duophonic Vibrato patch — Status: `pending`
+- [x] **T3** (`S2, S5, S6, S7`) — Route: `inline` — Build `src/core/` deterministic engine (graph/ordering, advisory verifier, explainer, offline designer/adapter, Markdown/Mermaid exporter) with TDD unit tests — Status: `done` (GREEN: 4/4 tests in `tests/engine.test.ts`)
+- [ ] **T4** (`S2, S3, S4, S7`) — Route: `inline` — Build local Express/Node persistence server (`src/server/`) for reading/updating `data/modules/`, `data/rack.json`, and `data/patches/` + seed initial Cycle Unique Duophonic Vibrato patch — Status: `in_progress`
 - [ ] **T5** (`S1, S2, S3, S4, S5, S6, S7`) — Route: `inline` — Build Spanish UI (`src/ui/`): Rack Manager, Module Library + Editable Module Review Form, Free-order Patch Builder/Verifier, Interactive React Flow Signal Diagram, Patch Designer/Adapter, and Research Notebook with filters & export — Status: `pending`
 - [ ] **T6** (`S1-S7`) — Route: `inline` — Full test suite, production build check, and live UI smoke check — Status: `pending`
 
