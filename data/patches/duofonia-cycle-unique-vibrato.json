@@ -1,0 +1,348 @@
+{
+  "schemaVersion": 1,
+  "id": "duofonia-cycle-unique-vibrato",
+  "title": "Duofonía Cycle Unique + Vibrato Unipolar Positivo con Delay",
+  "createdAt": "2026-12-14T16:42:00.000Z",
+  "updatedAt": "2026-12-14T23:26:52.121Z",
+  "tags": [
+    "duofonia",
+    "cycle-unique",
+    "vibrato",
+    "microtonal",
+    "mother-32"
+  ],
+  "goal": "Polifonía de 1 a 2 voces por MIDI DIN en µTune (Cycle Unique) con vibrato unipolar positivo simultáneo, intensidad controlable y retardo opcional.",
+  "personalNotes": "Filtros sin modular por ahora. Para vibrato 0 ms sin mover la perilla Delay, conecta Maths CH. 3 Variable Out (+5V en CW) hacia A-147-2 VCA CV.",
+  "activeInstanceIds": [
+    "mother-32-1",
+    "mother-32-2",
+    "mother-32-3",
+    "utune-1",
+    "maths-1",
+    "multimod-1",
+    "multiwave-1",
+    "polimaths-1",
+    "qxg-1",
+    "qxg-2",
+    "qpas-1",
+    "xoh-1",
+    "prsspnt-1",
+    "a-180-3-1",
+    "a-180-2-1",
+    "a-183-2-1",
+    "a-185-2-1",
+    "a-147-2-1",
+    "a-141-4-1",
+    "a-166-1",
+    "a-135-2-1"
+  ],
+  "connections": [
+    {
+      "id": "dv-p1",
+      "from": {
+        "instanceId": "utune-1",
+        "jackId": "cv-out-1"
+      },
+      "to": {
+        "instanceId": "mother-32-1",
+        "jackId": "vco-1v-oct"
+      },
+      "note": "Pitch 1V/Oct directo para Voz 1."
+    },
+    {
+      "id": "dv-p2",
+      "from": {
+        "instanceId": "utune-1",
+        "jackId": "cv-out-2"
+      },
+      "to": {
+        "instanceId": "mother-32-2",
+        "jackId": "vco-1v-oct"
+      },
+      "note": "Pitch 1V/Oct directo para Voz 2."
+    },
+    {
+      "id": "dv-g1-m",
+      "from": {
+        "instanceId": "utune-1",
+        "jackId": "gate-out-1"
+      },
+      "to": {
+        "instanceId": "mother-32-1",
+        "jackId": "mult-in"
+      }
+    },
+    {
+      "id": "dv-g1-env",
+      "from": {
+        "instanceId": "mother-32-1",
+        "jackId": "mult-1"
+      },
+      "to": {
+        "instanceId": "a-141-4-1",
+        "jackId": "gate-1"
+      }
+    },
+    {
+      "id": "dv-env1-vca",
+      "from": {
+        "instanceId": "a-141-4-1",
+        "jackId": "out-1"
+      },
+      "to": {
+        "instanceId": "mother-32-1",
+        "jackId": "vca-cv"
+      }
+    },
+    {
+      "id": "dv-g1-logic",
+      "from": {
+        "instanceId": "mother-32-1",
+        "jackId": "mult-2"
+      },
+      "to": {
+        "instanceId": "a-166-1",
+        "jackId": "u1-in1"
+      }
+    },
+    {
+      "id": "dv-g2-m",
+      "from": {
+        "instanceId": "utune-1",
+        "jackId": "gate-out-2"
+      },
+      "to": {
+        "instanceId": "mother-32-2",
+        "jackId": "mult-in"
+      }
+    },
+    {
+      "id": "dv-g2-env",
+      "from": {
+        "instanceId": "mother-32-2",
+        "jackId": "mult-1"
+      },
+      "to": {
+        "instanceId": "a-141-4-1",
+        "jackId": "gate-2"
+      }
+    },
+    {
+      "id": "dv-env2-vca",
+      "from": {
+        "instanceId": "a-141-4-1",
+        "jackId": "out-2"
+      },
+      "to": {
+        "instanceId": "mother-32-2",
+        "jackId": "vca-cv"
+      }
+    },
+    {
+      "id": "dv-g2-logic",
+      "from": {
+        "instanceId": "mother-32-2",
+        "jackId": "mult-2"
+      },
+      "to": {
+        "instanceId": "a-166-1",
+        "jackId": "u1-in2"
+      }
+    },
+    {
+      "id": "dv-or-dly",
+      "from": {
+        "instanceId": "a-166-1",
+        "jackId": "u1-or"
+      },
+      "to": {
+        "instanceId": "a-147-2-1",
+        "jackId": "delay-reset"
+      },
+      "note": "Asegura pulso 0V/+12V sin importar si el µTune está en 5V o 12V."
+    },
+    {
+      "id": "dv-sine-off",
+      "from": {
+        "instanceId": "a-147-2-1",
+        "jackId": "sine-out"
+      },
+      "to": {
+        "instanceId": "a-183-2-1",
+        "jackId": "in"
+      }
+    },
+    {
+      "id": "dv-off-vcain",
+      "from": {
+        "instanceId": "a-183-2-1",
+        "jackId": "out-1"
+      },
+      "to": {
+        "instanceId": "a-147-2-1",
+        "jackId": "vca-in"
+      },
+      "note": "Unipolar positivo (0 a +4V) ANTES del VCA del retardo."
+    },
+    {
+      "id": "dv-off-mon",
+      "from": {
+        "instanceId": "a-183-2-1",
+        "jackId": "out-2"
+      },
+      "to": {
+        "instanceId": "maths-1",
+        "jackId": "ch2-in"
+      },
+      "note": "Monitor visual de 0V usando los LEDs del bus SUM de Maths."
+    },
+    {
+      "id": "dv-vca-m32c",
+      "from": {
+        "instanceId": "a-147-2-1",
+        "jackId": "vca-out"
+      },
+      "to": {
+        "instanceId": "mother-32-3",
+        "jackId": "mix-2"
+      }
+    },
+    {
+      "id": "dv-depth-buf",
+      "from": {
+        "instanceId": "mother-32-3",
+        "jackId": "vc-mix-out"
+      },
+      "to": {
+        "instanceId": "a-180-3-1",
+        "jackId": "in-1"
+      }
+    },
+    {
+      "id": "dv-buf-m1",
+      "from": {
+        "instanceId": "a-180-3-1",
+        "jackId": "out-1a"
+      },
+      "to": {
+        "instanceId": "mother-32-1",
+        "jackId": "vco-mod"
+      }
+    },
+    {
+      "id": "dv-buf-m2",
+      "from": {
+        "instanceId": "a-180-3-1",
+        "jackId": "out-1b"
+      },
+      "to": {
+        "instanceId": "mother-32-2",
+        "jackId": "vco-mod"
+      }
+    },
+    {
+      "id": "dv-aud1",
+      "from": {
+        "instanceId": "mother-32-1",
+        "jackId": "vca-out"
+      },
+      "to": {
+        "instanceId": "xoh-1",
+        "jackId": "cha-l"
+      }
+    },
+    {
+      "id": "dv-aud2",
+      "from": {
+        "instanceId": "mother-32-2",
+        "jackId": "vca-out"
+      },
+      "to": {
+        "instanceId": "xoh-1",
+        "jackId": "chb-l"
+      }
+    }
+  ],
+  "controlStates": [
+    {
+      "instanceId": "utune-1",
+      "controlId": "assign-mode",
+      "value": "Cycle Unique"
+    },
+    {
+      "instanceId": "utune-1",
+      "controlId": "note-routing",
+      "value": "DIN -> CV"
+    },
+    {
+      "instanceId": "mother-32-1",
+      "controlId": "vca-mode",
+      "value": "EG"
+    },
+    {
+      "instanceId": "mother-32-1",
+      "controlId": "vco-mod-source",
+      "value": "EG/VCO MOD"
+    },
+    {
+      "instanceId": "mother-32-1",
+      "controlId": "vco-mod-dest",
+      "value": "FREQ"
+    },
+    {
+      "instanceId": "mother-32-1",
+      "controlId": "vco-mod-amount",
+      "value": "Full CW"
+    },
+    {
+      "instanceId": "mother-32-2",
+      "controlId": "vca-mode",
+      "value": "EG"
+    },
+    {
+      "instanceId": "mother-32-2",
+      "controlId": "vco-mod-source",
+      "value": "EG/VCO MOD"
+    },
+    {
+      "instanceId": "mother-32-2",
+      "controlId": "vco-mod-dest",
+      "value": "FREQ"
+    },
+    {
+      "instanceId": "mother-32-2",
+      "controlId": "vco-mod-amount",
+      "value": "Full CW"
+    },
+    {
+      "instanceId": "mother-32-3",
+      "controlId": "vc-mix-knob",
+      "value": "10:00 (Intensidad Maestra)"
+    },
+    {
+      "instanceId": "a-183-2-1",
+      "controlId": "mode",
+      "value": "Att."
+    },
+    {
+      "instanceId": "a-183-2-1",
+      "controlId": "level",
+      "value": "12:00 (50% -> ±2V)"
+    },
+    {
+      "instanceId": "a-183-2-1",
+      "controlId": "offset",
+      "value": "+2V (sin LED rojo en Maths)"
+    },
+    {
+      "instanceId": "a-147-2-1",
+      "controlId": "vca-mode",
+      "value": "VCA"
+    },
+    {
+      "instanceId": "a-147-2-1",
+      "controlId": "delay-knob",
+      "value": "Full CW (a tiempo) o CCW (retrasado)"
+    }
+  ]
+}
