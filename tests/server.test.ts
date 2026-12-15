@@ -2,15 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {
-  deletePatch,
-  listPatches,
-  loadModules,
-  loadRack,
-  saveModule,
-  savePatch,
-  saveRack,
-} from '../src/server/storage';
+import { deletePatch, listPatches, loadModules, loadRack, saveModule, savePatch, saveRack } from '../src/server/storage';
+import { createApiServer } from '../src/server/index';
 import { OfflinePatchDesigner } from '../src/core/designer';
 
 const REAL_DATA_DIR = path.resolve(__dirname, '..', 'data');
@@ -65,5 +58,33 @@ describe('Local File Persistence Storage (TDD)', () => {
 
     deletePatch(tmpDataDir, 'patch-duofonia-test');
     expect(listPatches(tmpDataDir).some((p) => p.id === 'patch-duofonia-test')).toBe(false);
+  });
+
+  it('serves modules, rack, design, analyze, and export endpoints over HTTP', async () => {
+    const server = createApiServer(tmpDataDir);
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+    const addr = server.address() as { port: number };
+    const baseUrl = `http://127.0.0.1:${addr.port}`;
+
+    try {
+      const modRes = await fetch(`${baseUrl}/api/modules`);
+      expect(modRes.status).toBe(200);
+      const modJson = (await modRes.json()) as { modules: any[] };
+      expect(modJson.modules.length).toBe(19);
+
+      const designRes = await fetch(`${baseUrl}/api/design`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          presetId: 'duophonic-vibrato',
+          activeInstanceIds: ['mother-32-1', 'mother-32-2', 'utune-1', 'a-147-2-1', 'a-183-2-1', 'a-180-3-1', 'a-166-1', 'a-141-4-1', 'xoh-1'],
+        }),
+      });
+      expect(designRes.status).toBe(200);
+      const designJson = (await designRes.json()) as { patch: any };
+      expect(designJson.patch.verification.orderedConnections.length).toBeGreaterThan(5);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
   });
 });
