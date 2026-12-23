@@ -1,7 +1,21 @@
 import type { AnalyzedPatch, ModuleSpec, RackConfig, SignalType } from './types';
 
 function sanitizeMermaidLabel(text: string): string {
-  return text.replace(/"/g, "'").replace(/[<>]/g, '');
+  return text
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/"/g, "'")
+    .replace(/\|/g, '/')
+    .replace(/`/g, "'")
+    .replace(/[<>]/g, '')
+    .trim();
+}
+
+function sanitizeSingleLine(text: string): string {
+  return text.replace(/[\r\n]+/g, ' ').trim();
+}
+
+function escapeMarkdownCell(text: string): string {
+  return text.replace(/[\r\n]+/g, ' ').replace(/\|/g, '\\|');
 }
 
 const SIGNAL_ARROW: Record<SignalType, string> = {
@@ -43,18 +57,29 @@ export function exportPatchToMermaid(
     usedInstances.add(c.to.instanceId);
   }
 
+  const nodeIds = new Map<string, string>();
+  const usedSafeIds = new Set<string>();
   for (const id of usedInstances) {
+    const base = id.replace(/[^a-zA-Z0-9_]/g, '_') || 'node';
+    let safeNodeId = base;
+    let suffix = 2;
+    while (usedSafeIds.has(safeNodeId)) {
+      safeNodeId = `${base}_${suffix}`;
+      suffix++;
+    }
+    usedSafeIds.add(safeNodeId);
+    nodeIds.set(id, safeNodeId);
+
     const alias = rackMap.get(id)?.alias ?? id;
-    const safeNodeId = id.replace(/[^a-zA-Z0-9_]/g, '_');
     lines.push(`  ${safeNodeId}["${sanitizeMermaidLabel(alias)}"]`);
   }
 
   for (const c of patch.verification.orderedConnections) {
-    const fromNode = c.from.instanceId.replace(/[^a-zA-Z0-9_]/g, '_');
-    const toNode = c.to.instanceId.replace(/[^a-zA-Z0-9_]/g, '_');
+    const fromNode = nodeIds.get(c.from.instanceId)!;
+    const toNode = nodeIds.get(c.to.instanceId)!;
     const arrow = SIGNAL_ARROW[c.inferredSignalType];
     const sigName = SIGNAL_LABEL[c.inferredSignalType];
-    const label = sanitizeMermaidLabel(`${sigName}: ${c.from.jackId} -> ${c.to.jackId}`);
+    const label = sanitizeMermaidLabel(`${sigName}: ${c.from.jackId} → ${c.to.jackId}`);
     lines.push(`  ${fromNode} ${arrow}|"${label}"| ${toNode}`);
   }
 
@@ -73,12 +98,12 @@ export function exportPatchToMarkdown(
   const mermaid = exportPatchToMermaid(patch, rack, modules);
 
   const lines: string[] = [
-    `# ${patch.title}`,
+    `# ${sanitizeSingleLine(patch.title)}`,
     '',
-    `- **Fecha de creación:** ${patch.createdAt}`,
-    `- **Última actualización:** ${patch.updatedAt}`,
-    `- **Etiquetas:** ${patch.tags.length > 0 ? patch.tags.join(', ') : 'Sin etiquetas'}`,
-    `- **Objetivo:** ${patch.goal || 'No especificado'}`,
+    `- **Fecha de creación:** ${sanitizeSingleLine(patch.createdAt)}`,
+    `- **Última actualización:** ${sanitizeSingleLine(patch.updatedAt)}`,
+    `- **Etiquetas:** ${patch.tags.length > 0 ? sanitizeSingleLine(patch.tags.join(', ')) : 'Sin etiquetas'}`,
+    `- **Objetivo:** ${patch.goal ? sanitizeSingleLine(patch.goal) : 'No especificado'}`,
     '',
     '## Resumen del funcionamiento',
     '',
@@ -100,7 +125,7 @@ export function exportPatchToMarkdown(
     const fromAlias = rackMap.get(c.from.instanceId)?.alias ?? c.from.instanceId;
     const toAlias = rackMap.get(c.to.instanceId)?.alias ?? c.to.instanceId;
     lines.push(
-      `| ${c.stepNumber} | ${c.stage} | ${SIGNAL_LABEL[c.inferredSignalType]} | ${fromAlias} (${c.from.jackId}) | ${toAlias} (${c.to.jackId}) | ${c.explanation} |`,
+      `| ${c.stepNumber} | ${c.stage} | ${SIGNAL_LABEL[c.inferredSignalType]} | ${escapeMarkdownCell(fromAlias)} (${escapeMarkdownCell(c.from.jackId)}) | ${escapeMarkdownCell(toAlias)} (${escapeMarkdownCell(c.to.jackId)}) | ${escapeMarkdownCell(c.explanation)} |`,
     );
   }
 

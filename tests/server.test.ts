@@ -216,4 +216,79 @@ describe('Local File Persistence Storage (TDD)', () => {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
   });
+
+  it('rolls back patch JSON when Markdown export fails on update and first save without leaving tmp files', () => {
+    const modules = loadModules(tmpDataDir);
+    const rack = loadRack(tmpDataDir);
+    const designer = new OfflinePatchDesigner();
+    const base = designer.design({
+      presetId: 'duophonic-vibrato',
+      rack,
+      modules,
+      activeInstanceIds: rack.instances.filter((i) => i.active).map((i) => i.instanceId),
+    });
+
+    const patchesDir = path.join(tmpDataDir, 'patches');
+
+    // Update rollback case: pre-existing JSON + directory blocking MD rename
+    const updateId = 'rollback-update-test';
+    savePatch(tmpDataDir, { ...base, id: updateId, title: 'Original' });
+    const updateJsonPath = path.join(patchesDir, `${updateId}.json`);
+    const updateMdPath = path.join(patchesDir, `${updateId}.md`);
+    const originalJson = fs.readFileSync(updateJsonPath, 'utf-8');
+    fs.unlinkSync(updateMdPath);
+    fs.mkdirSync(updateMdPath);
+
+    expect(() => savePatch(tmpDataDir, { ...base, id: updateId, title: 'Modified' })).toThrow();
+    expect(fs.readFileSync(updateJsonPath, 'utf-8')).toBe(originalJson);
+    expect(fs.readdirSync(patchesDir).filter((f) => f.endsWith('.tmp'))).toEqual([]);
+
+    // First save rollback case: no prior JSON + directory blocking MD rename
+    const freshId = 'rollback-first-test';
+    fs.mkdirSync(path.join(patchesDir, `${freshId}.md`));
+    expect(() => savePatch(tmpDataDir, { ...base, id: freshId, title: 'Fresh' })).toThrow();
+    expect(fs.existsSync(path.join(patchesDir, `${freshId}.json`))).toBe(false);
+    expect(fs.readdirSync(patchesDir).filter((f) => f.endsWith('.tmp'))).toEqual([]);
+  });
+
+  it('rejects duplicate rack instanceIds and unknown moduleIds without modifying rack.json', () => {
+    const rackPath = path.join(tmpDataDir, 'rack.json');
+    const originalRack = fs.readFileSync(rackPath, 'utf-8');
+    const rack = loadRack(tmpDataDir);
+
+    const dupRack = structuredClone(rack);
+    dupRack.instances.push({ ...dupRack.instances[0], order: dupRack.instances.length + 1 });
+    expect(() => saveRack(tmpDataDir, dupRack)).toThrow(/duplicado/i);
+    expect(fs.readFileSync(rackPath, 'utf-8')).toBe(originalRack);
+
+    const unknownModRack = structuredClone(rack);
+    unknownModRack.instances[0].moduleId = 'does-not-exist-module';
+    expect(() => saveRack(tmpDataDir, unknownModRack)).toThrow(/desconocido/i);
+    expect(fs.readFileSync(rackPath, 'utf-8')).toBe(originalRack);
+  });
+
+  it('rejects duplicate jack and control IDs when saving a module without modifying its file', () => {
+    const modPath = path.join(tmpDataDir, 'modules', 'tubbutec-utune.json');
+    const originalMod = fs.readFileSync(modPath, 'utf-8');
+    const utune = loadModules(tmpDataDir).get('tubbutec-utune')!;
+
+    expect(() =>
+      saveModule(tmpDataDir, {
+        ...utune,
+        jacks: [...utune.jacks, { ...utune.jacks[0] }],
+      }),
+    ).toThrow(/duplicado/i);
+    expect(fs.readFileSync(modPath, 'utf-8')).toBe(originalMod);
+
+    expect(() =>
+      saveModule(tmpDataDir, {
+        ...utune,
+        controls: [
+          { id: 'ctrl-dup', label: 'A', type: 'knob', description: 'First' },
+          { id: 'ctrl-dup', label: 'B', type: 'knob', description: 'Second' },
+        ],
+      }),
+    ).toThrow(/duplicado/i);
+    expect(fs.readFileSync(modPath, 'utf-8')).toBe(originalMod);
+  });
 });

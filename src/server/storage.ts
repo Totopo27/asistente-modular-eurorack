@@ -7,9 +7,41 @@ import { exportPatchToMarkdown } from '../core/exporter';
 
 const SAFE_ID_REGEX = /^[a-zA-Z0-9_-]+$/;
 
+export class StorageValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'StorageValidationError';
+  }
+}
+
 function assertSafeId(id: string, kind: string): void {
   if (!SAFE_ID_REGEX.test(id)) {
-    throw new Error(`Identificador inválido para ${kind}: "${id}"`);
+    throw new StorageValidationError(`Identificador inválido para ${kind}: "${id}"`);
+  }
+}
+
+function assertUniqueIds(items: Array<{ id: string }>, kind: string, owner: string): void {
+  const seen = new Set<string>();
+  for (const item of items) {
+    if (seen.has(item.id)) {
+      throw new StorageValidationError(`ID de ${kind} duplicado en ${owner}: "${item.id}"`);
+    }
+    seen.add(item.id);
+  }
+}
+
+function writeFileAtomic(filePath: string, content: string): void {
+  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 8)}.tmp`;
+  try {
+    fs.writeFileSync(tmpPath, content, 'utf-8');
+    fs.renameSync(tmpPath, filePath);
+  } catch (err) {
+    try {
+      if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+    } catch {
+      // Preserve the original write/rename error
+    }
+    throw err;
   }
 }
 
@@ -38,9 +70,11 @@ export function saveModule(dataDir: string, spec: ModuleSpec): ModuleSpec {
     ...spec,
     lastReviewed: new Date().toISOString().slice(0, 10),
   });
+  assertUniqueIds(validated.jacks, 'jack', `el módulo "${validated.id}"`);
+  assertUniqueIds(validated.controls, 'control', `el módulo "${validated.id}"`);
   const dir = path.join(dataDir, 'modules');
   ensureDir(dir);
-  fs.writeFileSync(path.join(dir, `${validated.id}.json`), JSON.stringify(validated, null, 2) + '\n', 'utf-8');
+  writeFileAtomic(path.join(dir, `${validated.id}.json`), JSON.stringify(validated, null, 2) + '\n');
   return validated;
 }
 
@@ -52,8 +86,21 @@ export function loadRack(dataDir: string): RackConfig {
 
 export function saveRack(dataDir: string, rack: RackConfig): RackConfig {
   const validated = RackConfigSchema.parse(rack);
+  const seenInstances = new Set<string>();
+  const modules = loadModules(dataDir);
+  for (const inst of validated.instances) {
+    if (seenInstances.has(inst.instanceId)) {
+      throw new StorageValidationError(`ID de instancia duplicado en el rack: "${inst.instanceId}"`);
+    }
+    seenInstances.add(inst.instanceId);
+    if (!modules.has(inst.moduleId)) {
+      throw new StorageValidationError(
+        `Módulo desconocido en el rack: "${inst.moduleId}" (instancia "${inst.instanceId}")`,
+      );
+    }
+  }
   const rackPath = path.join(dataDir, 'rack.json');
-  fs.writeFileSync(rackPath, JSON.stringify(validated, null, 2) + '\n', 'utf-8');
+  writeFileAtomic(rackPath, JSON.stringify(validated, null, 2) + '\n');
   return validated;
 }
 
@@ -87,10 +134,28 @@ export function savePatch(dataDir: string, patch: PatchDocument): AnalyzedPatch 
   const modules = loadModules(dataDir);
   const rack = loadRack(dataDir);
   const analyzed = analyzePatch(doc, rack, modules);
-
-  fs.writeFileSync(path.join(dir, `${doc.id}.json`), JSON.stringify(doc, null, 2) + '\n', 'utf-8');
   const md = exportPatchToMarkdown(analyzed, rack, modules);
-  fs.writeFileSync(path.join(dir, `${doc.id}.md`), md, 'utf-8');
+
+  const jsonPath = path.join(dir, `${doc.id}.json`);
+  const mdPath = path.join(dir, `${doc.id}.md`);
+  const hadPriorJson = fs.existsSync(jsonPath);
+  const priorJson = hadPriorJson ? fs.readFileSync(jsonPath, 'utf-8') : null;
+
+  writeFileAtomic(jsonPath, JSON.stringify(doc, null, 2) + '\n');
+  try {
+    writeFileAtomic(mdPath, md);
+  } catch (err) {
+    try {
+      if (hadPriorJson && priorJson !== null) {
+        writeFileAtomic(jsonPath, priorJson);
+      } else if (fs.existsSync(jsonPath)) {
+        fs.unlinkSync(jsonPath);
+      }
+    } catch {
+      // Preserve the original Markdown write error
+    }
+    throw err;
+  }
 
   return analyzed;
 }
