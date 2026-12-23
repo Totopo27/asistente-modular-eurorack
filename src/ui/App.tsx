@@ -22,6 +22,7 @@ export function App() {
   const [rack, setRack] = useState<RackConfig | null>(null);
   const [patches, setPatches] = useState<AnalyzedPatch[]>([]);
   const [workspacePatch, setWorkspacePatch] = useState<AnalyzedPatch | null>(null);
+  const [workspaceLoadKey, setWorkspaceLoadKey] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -136,7 +137,7 @@ export function App() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
         {section === 'workspace' && (
           <PatchWorkspaceView
-            key={workspacePatch?.id ?? 'new'}
+            key={workspaceLoadKey}
             rack={rack}
             modules={modules}
             initialPatch={workspacePatch}
@@ -144,7 +145,9 @@ export function App() {
             theme={theme}
             onPatchSaved={(saved) => {
               setPatches((prev) => [saved, ...prev.filter((p) => p.id !== saved.id)]);
+              setWorkspacePatch(saved);
             }}
+            onClearWorkspace={() => setWorkspacePatch(null)}
           />
         )}
 
@@ -157,7 +160,11 @@ export function App() {
             }}
             onCreateModule={async (spec) => {
               const res = await api.createModule(spec);
-              setModules((prev) => [...prev, res.module]);
+              setModules((prev) =>
+                prev.some((m) => m.id === res.module.id)
+                  ? prev.map((m) => (m.id === res.module.id ? res.module : m))
+                  : [...prev, res.module],
+              );
             }}
           />
         )}
@@ -181,11 +188,16 @@ export function App() {
             theme={theme}
             onLoadInWorkspace={(p) => {
               setWorkspacePatch(p);
+              setWorkspaceLoadKey((k) => k + 1);
               setSection('workspace');
             }}
             onDeletePatch={async (id) => {
               await api.deletePatch(id);
               setPatches((prev) => prev.filter((p) => p.id !== id));
+              if (workspacePatch?.id === id) {
+                setWorkspacePatch(null);
+                setWorkspaceLoadKey((k) => k + 1);
+              }
             }}
           />
         )}

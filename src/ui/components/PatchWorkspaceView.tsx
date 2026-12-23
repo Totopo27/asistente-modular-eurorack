@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -18,12 +18,14 @@ import type {
   ControlSpec,
   JackSpec,
   ModuleSpec,
+  OrderedConnection,
   PatchConnection,
   PatchControlState,
   PatchDocument,
   RackConfig,
   RackInstance,
 } from '../../core/types';
+import { analyzePatch } from '../../core/analyzer';
 import { DESIGN_PRESETS, type DesignPresetId } from '../../core/designer';
 import type { AdaptationAction } from '../../core/adapter';
 import { api } from '../api';
@@ -36,6 +38,14 @@ interface PatchWorkspaceViewProps {
   savedPatchIds?: string[];
   theme?: 'dark' | 'light';
   onPatchSaved: (saved: AnalyzedPatch) => void;
+  onClearWorkspace?: () => void;
+}
+
+function parseTags(raw: string): string[] {
+  return raw
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean);
 }
 
 const EMPTY_DOC = (rack: RackConfig): PatchDocument => {
@@ -57,9 +67,9 @@ const EMPTY_DOC = (rack: RackConfig): PatchDocument => {
 
 interface CableEditorProps {
   activeInstances: RackInstance[];
-  rack: RackConfig;
+  rackMap: Map<string, RackInstance>;
   connections: PatchConnection[];
-  orderedConnections?: PatchConnection[];
+  orderedConnections?: OrderedConnection[];
   fromInstance: string;
   fromJack: string;
   fromJacks: JackSpec[];
@@ -78,7 +88,7 @@ interface CableEditorProps {
 
 const CableEditor: React.FC<CableEditorProps> = ({
   activeInstances,
-  rack,
+  rackMap,
   connections,
   orderedConnections,
   fromInstance,
@@ -188,9 +198,11 @@ const CableEditor: React.FC<CableEditorProps> = ({
         </p>
       ) : (
         <div className="space-y-1.5 max-h-[380px] overflow-y-auto pr-1">
-          {(orderedConnections ?? connections).map((c: any, idx) => {
-            const fromInst = rack.instances.find((i) => i.instanceId === c.from.instanceId);
-            const toInst = rack.instances.find((i) => i.instanceId === c.to.instanceId);
+          {(orderedConnections ?? connections).map((c, idx) => {
+            const fromInst = rackMap.get(c.from.instanceId);
+            const toInst = rackMap.get(c.to.instanceId);
+            const stepNumber = 'stepNumber' in c && typeof c.stepNumber === 'number' ? c.stepNumber : idx + 1;
+            const explanation = 'explanation' in c && typeof c.explanation === 'string' ? c.explanation : undefined;
             return (
               <div
                 key={c.id}
@@ -198,11 +210,11 @@ const CableEditor: React.FC<CableEditorProps> = ({
               >
                 <div className="space-y-0.5">
                   <div className="text-slate-100 font-medium">
-                    <span className="text-sky-400 mr-1.5">#{c.stepNumber ?? idx + 1}</span>
+                    <span className="text-sky-400 mr-1.5">#{stepNumber}</span>
                     {fromInst?.alias ?? c.from.instanceId} ({c.from.jackId}) →{' '}
                     {toInst?.alias ?? c.to.instanceId} ({c.to.jackId})
                   </div>
-                  {c.explanation && <div className="text-[11px] text-slate-400">{c.explanation}</div>}
+                  {explanation && <div className="text-[11px] text-slate-400">{explanation}</div>}
                 </div>
                 <button
                   onClick={() => onRemoveConnection(c.id)}
@@ -222,7 +234,7 @@ const CableEditor: React.FC<CableEditorProps> = ({
 
 interface ControlEditorProps {
   activeInstances: RackInstance[];
-  rack: RackConfig;
+  rackMap: Map<string, RackInstance>;
   controlStates: PatchControlState[];
   ctrlInstance: string;
   ctrlId: string;
@@ -237,7 +249,7 @@ interface ControlEditorProps {
 
 const ControlEditor: React.FC<ControlEditorProps> = ({
   activeInstances,
-  rack,
+  rackMap,
   controlStates,
   ctrlInstance,
   ctrlId,
@@ -298,7 +310,7 @@ const ControlEditor: React.FC<ControlEditorProps> = ({
 
     <div className="space-y-1.5 max-h-[300px] overflow-y-auto pt-2">
       {controlStates.map((cs, i) => {
-        const inst = rack.instances.find((x) => x.instanceId === cs.instanceId);
+        const inst = rackMap.get(cs.instanceId);
         return (
           <div
             key={i}
@@ -329,14 +341,18 @@ export const PatchWorkspaceView: React.FC<PatchWorkspaceViewProps> = ({
   savedPatchIds = [],
   theme = 'dark',
   onPatchSaved,
+  onClearWorkspace,
 }) => {
   const modulesMap = useMemo(() => new Map(modules.map((m) => [m.id, m])), [modules]);
+  const rackMap = useMemo(() => new Map(rack.instances.map((i) => [i.instanceId, i])), [rack]);
   const activeInstances = useMemo(() => rack.instances.filter((i) => i.active), [rack]);
 
   const [doc, setDoc] = useState<PatchDocument>(() => initialPatch ?? EMPTY_DOC(rack));
-  const [analyzed, setAnalyzed] = useState<AnalyzedPatch | null>(initialPatch ?? null);
+  const [tagsText, setTagsText] = useState(() => (initialPatch?.tags ?? []).join(', '));
   const [activeTab, setActiveTab] = useState<'connections' | 'diagram' | 'explanation' | 'design'>('connections');
   const [statusBanner, setStatusBanner] = useState<string | null>(null);
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const [adaptationNotes, setAdaptationNotes] = useState<string[]>([]);
 
   // Free-order cable form state
@@ -355,14 +371,39 @@ export const PatchWorkspaceView: React.FC<PatchWorkspaceViewProps> = ({
   const [presetId, setPresetId] = useState<DesignPresetId>('duophonic-vibrato');
   const [customGoal, setCustomGoal] = useState('');
 
+  useEffect(() => {
+    const activeIds = new Set(activeInstances.map((i) => i.instanceId));
+    const fallback = activeInstances[0]?.instanceId ?? '';
+    if (!activeIds.has(fromInstance)) {
+      setFromInstance(fallback);
+      setFromJack('');
+    }
+    if (!activeIds.has(toInstance)) {
+      setToInstance(activeInstances[1]?.instanceId ?? fallback);
+      setToJack('');
+    }
+    if (!activeIds.has(ctrlInstance)) {
+      setCtrlInstance(fallback);
+      setCtrlId('');
+    }
+  }, [activeInstances, fromInstance, toInstance, ctrlInstance]);
+
+  const analyzed = useMemo<AnalyzedPatch | null>(
+    () =>
+      doc.connections.length > 0 || doc.controlStates.length > 0
+        ? analyzePatch(doc, rack, modulesMap)
+        : null,
+    [doc, rack, modulesMap],
+  );
+
   const getJacksForInstance = (instanceId: string) => {
-    const inst = rack.instances.find((i) => i.instanceId === instanceId);
+    const inst = rackMap.get(instanceId);
     const mod = inst ? modulesMap.get(inst.moduleId) : undefined;
     return mod?.jacks ?? [];
   };
 
   const getControlsForInstance = (instanceId: string) => {
-    const inst = rack.instances.find((i) => i.instanceId === instanceId);
+    const inst = rackMap.get(instanceId);
     const mod = inst ? modulesMap.get(inst.moduleId) : undefined;
     return mod?.controls ?? [];
   };
@@ -371,13 +412,7 @@ export const PatchWorkspaceView: React.FC<PatchWorkspaceViewProps> = ({
   const toJacks = getJacksForInstance(toInstance);
   const ctrlList = getControlsForInstance(ctrlInstance);
 
-  const runAnalysis = async (nextDoc: PatchDocument) => {
-    setDoc(nextDoc);
-    const res = await api.analyzePatch(nextDoc);
-    setAnalyzed(res.patch);
-  };
-
-  const addConnection = async () => {
+  const addConnection = () => {
     const resolvedFromJack = fromJack || fromJacks[0]?.id;
     const resolvedToJack = toJack || toJacks[0]?.id;
     if (!fromInstance || !toInstance || !resolvedFromJack || !resolvedToJack) return;
@@ -391,27 +426,27 @@ export const PatchWorkspaceView: React.FC<PatchWorkspaceViewProps> = ({
 
     setConnNote('');
     setAdaptationNotes([]);
-    await runAnalysis({
-      ...doc,
-      connections: [...doc.connections, newConn],
-    });
+    setDoc((prev) => ({
+      ...prev,
+      connections: [...prev.connections, newConn],
+    }));
   };
 
-  const removeConnection = async (connId: string) => {
-    await runAnalysis({
-      ...doc,
-      connections: doc.connections.filter((c) => c.id !== connId),
-    });
+  const removeConnection = (connId: string) => {
+    setDoc((prev) => ({
+      ...prev,
+      connections: prev.connections.filter((c) => c.id !== connId),
+    }));
   };
 
-  const removeControlState = async (index: number) => {
-    await runAnalysis({
-      ...doc,
-      controlStates: doc.controlStates.filter((_, idx) => idx !== index),
-    });
+  const removeControlState = (index: number) => {
+    setDoc((prev) => ({
+      ...prev,
+      controlStates: prev.controlStates.filter((_, idx) => idx !== index),
+    }));
   };
 
-  const addControlState = async () => {
+  const addControlState = () => {
     const resolvedCtrlId = ctrlId || ctrlList[0]?.id;
     if (!ctrlInstance || !resolvedCtrlId || !ctrlValue.trim()) return;
     const entry: PatchControlState = {
@@ -420,15 +455,15 @@ export const PatchWorkspaceView: React.FC<PatchWorkspaceViewProps> = ({
       value: ctrlValue.trim(),
     };
     setCtrlValue('');
-    await runAnalysis({
-      ...doc,
+    setDoc((prev) => ({
+      ...prev,
       controlStates: [
-        ...doc.controlStates.filter(
+        ...prev.controlStates.filter(
           (c) => !(c.instanceId === entry.instanceId && c.controlId === entry.controlId),
         ),
         entry,
       ],
-    });
+    }));
   };
 
   const isSavedPatch = savedPatchIds.includes(doc.id);
@@ -440,70 +475,147 @@ export const PatchWorkspaceView: React.FC<PatchWorkspaceViewProps> = ({
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '') || 'patch-copia';
-    if (slug !== doc.id && !savedPatchIds.includes(slug)) return slug;
-    return `${slug}-${Date.now().toString().slice(-4)}`;
+        .replace(/^-|-$/g, '')
+        .slice(0, 64)
+        .replace(/-+$/g, '') || 'patch-copia';
+    const taken = new Set([...savedPatchIds, doc.id]);
+    if (!taken.has(slug)) return slug;
+    let suffix = 2;
+    while (taken.has(`${slug}-${suffix}`)) {
+      suffix++;
+    }
+    return `${slug}-${suffix}`;
   };
 
   const handleSave = async () => {
-    const cleanId =
-      doc.id && /^[a-zA-Z0-9_-]+$/.test(doc.id)
-        ? doc.id
-        : buildCopyId(doc.title);
+    if (busy) return;
+    const trimmedTitle = doc.title.trim();
+    if (!trimmedTitle) {
+      setErrorBanner('El título del patch no puede estar vacío.');
+      return;
+    }
 
-    const res = await api.savePatch({ ...doc, id: cleanId });
-    setDoc(res.patch);
-    setAnalyzed(res.patch);
-    onPatchSaved(res.patch);
-    setStatusBanner(`Patch guardado como "${cleanId}.json" y exportado a "${cleanId}.md" en data/patches/.`);
+    setBusy(true);
+    setErrorBanner(null);
+    setStatusBanner(null);
+    try {
+      const parsedTags = parseTags(tagsText);
+      const isExisting = isSavedPatch && /^[a-zA-Z0-9_-]+$/.test(doc.id);
+      const cleanId = isExisting ? doc.id : buildCopyId(trimmedTitle);
+      const payload: PatchDocument = {
+        ...doc,
+        id: cleanId,
+        title: trimmedTitle,
+        tags: parsedTags,
+      };
+      const res = isExisting ? await api.updatePatch(payload) : await api.savePatch(payload);
+      setDoc(res.patch);
+      setTagsText(res.patch.tags.join(', '));
+      onPatchSaved(res.patch);
+      setStatusBanner(`Patch guardado como "${cleanId}.json" y exportado a "${cleanId}.md" en data/patches/.`);
+    } catch (err: any) {
+      setErrorBanner(err?.message ?? 'No se pudo guardar el patch.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleSaveAsCopy = async () => {
-    const now = new Date().toISOString();
-    const copyId = buildCopyId(doc.title);
-    const res = await api.savePatch({
-      ...doc,
-      id: copyId,
-      createdAt: now,
-    });
-    setDoc(res.patch);
-    setAnalyzed(res.patch);
-    onPatchSaved(res.patch);
-    setStatusBanner(
-      `Copia nueva guardada como "${copyId}.json" y "${copyId}.md" en data/patches/ (sin sobrescribir el original).`,
-    );
+    if (busy) return;
+    const trimmedTitle = doc.title.trim();
+    if (!trimmedTitle) {
+      setErrorBanner('El título del patch no puede estar vacío.');
+      return;
+    }
+
+    setBusy(true);
+    setErrorBanner(null);
+    setStatusBanner(null);
+    try {
+      const now = new Date().toISOString();
+      const copyTitle =
+        isSavedPatch && trimmedTitle === initialPatch?.title.trim()
+          ? `${trimmedTitle} (copia)`
+          : trimmedTitle;
+      const copyId = buildCopyId(copyTitle);
+      const res = await api.savePatch({
+        ...doc,
+        id: copyId,
+        title: copyTitle,
+        tags: parseTags(tagsText),
+        createdAt: now,
+      });
+      setDoc(res.patch);
+      setTagsText(res.patch.tags.join(', '));
+      onPatchSaved(res.patch);
+      setStatusBanner(
+        `Copia nueva guardada como "${copyId}.json" y "${copyId}.md" en data/patches/ (sin sobrescribir el original).`,
+      );
+    } catch (err: any) {
+      setErrorBanner(err?.message ?? 'No se pudo guardar la copia.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleDesign = async () => {
-    const res = await api.designPatch({
-      presetId,
-      customGoal: customGoal.trim() || undefined,
-      activeInstanceIds: activeInstances.map((i) => i.instanceId),
-    });
-    setDoc(res.patch);
-    setAnalyzed(res.patch);
-    setAdaptationNotes([]);
-    setActiveTab('explanation');
-    setStatusBanner('Patch diseñado automáticamente usando los módulos activos de tu rack.');
+    if (busy) return;
+    setBusy(true);
+    setErrorBanner(null);
+    setStatusBanner(null);
+    try {
+      const res = await api.designPatch({
+        presetId,
+        customGoal: customGoal.trim() || undefined,
+        activeInstanceIds: activeInstances.map((i) => i.instanceId),
+      });
+      setDoc(res.patch);
+      setTagsText(res.patch.tags.join(', '));
+      setAdaptationNotes([]);
+      setActiveTab('explanation');
+      setStatusBanner('Patch diseñado automáticamente usando los módulos activos de tu rack.');
+    } catch (err: any) {
+      setErrorBanner(err?.message ?? 'No se pudo diseñar el patch.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleAdapt = async (action: AdaptationAction) => {
-    const res = await api.adaptPatch({ patch: doc, action });
-    setDoc(res.patch);
-    setAnalyzed(res.patch);
-    setAdaptationNotes(res.notes);
-    setStatusBanner('Patch adaptado. Revisa las notas de adaptación y guarda si deseas conservar esta versión.');
+    if (busy) return;
+    setBusy(true);
+    setErrorBanner(null);
+    setStatusBanner(null);
+    try {
+      const res = await api.adaptPatch({
+        patch: { ...doc, tags: parseTags(tagsText) },
+        action,
+      });
+      setDoc(res.patch);
+      setTagsText(res.patch.tags.join(', '));
+      setAdaptationNotes(res.notes);
+      setStatusBanner('Patch adaptado. Revisa las notas de adaptación y guarda si deseas conservar esta versión.');
+    } catch (err: any) {
+      setErrorBanner(err?.message ?? 'No se pudo adaptar el patch.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleDownloadMarkdown = async () => {
-    const res = await api.exportPatch(doc);
-    const blob = new Blob([res.markdown], { type: 'text/markdown;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${doc.id || 'patch'}.md`;
-    a.click();
-    URL.revokeObjectURL(url);
+    setErrorBanner(null);
+    try {
+      const res = await api.exportPatch({ ...doc, tags: parseTags(tagsText) });
+      const blob = new Blob([res.markdown], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${doc.id || 'patch'}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      setErrorBanner(err?.message ?? 'No se pudo exportar el archivo Markdown.');
+    }
   };
 
   return (
@@ -522,8 +634,10 @@ export const PatchWorkspaceView: React.FC<PatchWorkspaceViewProps> = ({
               onClick={() => {
                 const fresh = EMPTY_DOC(rack);
                 setDoc(fresh);
-                setAnalyzed(null);
+                setTagsText('');
                 setAdaptationNotes([]);
+                setErrorBanner(null);
+                onClearWorkspace?.();
                 setStatusBanner('Nuevo lienzo limpio listo para registrar conexiones en cualquier orden.');
               }}
               className="rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs text-slate-200 cursor-pointer"
@@ -540,15 +654,17 @@ export const PatchWorkspaceView: React.FC<PatchWorkspaceViewProps> = ({
             {(isSavedPatch || doc.connections.length > 0) && (
               <button
                 onClick={handleSaveAsCopy}
+                disabled={busy}
                 title="Guarda un archivo nuevo en el Cuaderno sin sobrescribir el patch original"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-700/70 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs font-medium text-emerald-300 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-700/70 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 px-3 py-1.5 text-xs font-medium text-emerald-300 cursor-pointer"
               >
                 <Copy className="w-3.5 h-3.5" /> Guardar como copia
               </button>
             )}
             <button
               onClick={handleSave}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-1.5 text-xs font-medium text-white cursor-pointer"
+              disabled={busy}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 px-4 py-1.5 text-xs font-medium text-white cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" /> {isSavedPatch ? 'Actualizar y Verificar' : 'Guardar y Verificar'}
             </button>
@@ -573,16 +689,9 @@ export const PatchWorkspaceView: React.FC<PatchWorkspaceViewProps> = ({
             className="rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-slate-200"
           />
           <input
-            value={doc.tags.join(', ')}
-            onChange={(e) =>
-              setDoc({
-                ...doc,
-                tags: e.target.value
-                  .split(',')
-                  .map((t) => t.trim())
-                  .filter(Boolean),
-              })
-            }
+            value={tagsText}
+            onChange={(e) => setTagsText(e.target.value)}
+            onBlur={() => setDoc((prev) => ({ ...prev, tags: parseTags(tagsText) }))}
             placeholder="Etiquetas separadas por coma (ej. duofonia, vibrato, investigacion)"
             className="rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-slate-200"
           />
@@ -596,6 +705,12 @@ export const PatchWorkspaceView: React.FC<PatchWorkspaceViewProps> = ({
           className="w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-200"
         />
       </div>
+
+      {errorBanner && (
+        <div className="rounded-lg border border-rose-700/60 bg-rose-950/30 px-4 py-2 text-xs text-rose-300">
+          {errorBanner}
+        </div>
+      )}
 
       {statusBanner && (
         <div className="rounded-lg border border-sky-700/60 bg-sky-950/50 px-4 py-2 text-xs text-sky-200">
@@ -631,7 +746,7 @@ export const PatchWorkspaceView: React.FC<PatchWorkspaceViewProps> = ({
           <div className="lg:col-span-7 space-y-4">
             <CableEditor
               activeInstances={activeInstances}
-              rack={rack}
+              rackMap={rackMap}
               connections={doc.connections}
               orderedConnections={analyzed?.verification.orderedConnections}
               fromInstance={fromInstance}
@@ -661,7 +776,7 @@ export const PatchWorkspaceView: React.FC<PatchWorkspaceViewProps> = ({
           <div className="lg:col-span-5 space-y-4">
             <ControlEditor
               activeInstances={activeInstances}
-              rack={rack}
+              rackMap={rackMap}
               controlStates={doc.controlStates}
               ctrlInstance={ctrlInstance}
               ctrlId={ctrlId}

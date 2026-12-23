@@ -12,9 +12,15 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
     headers: { 'Content-Type': 'application/json' },
     ...options,
   });
-  const data = await res.json();
+  const text = await res.text();
+  let data: any = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = null;
+  }
   if (!res.ok) {
-    throw new Error(data.error ?? `Error HTTP ${res.status}`);
+    throw new Error(data?.error ?? `Error HTTP ${res.status}`);
   }
   return data as T;
 }
@@ -41,6 +47,11 @@ export const api = {
   savePatch: (patch: PatchDocument) =>
     request<{ patch: AnalyzedPatch }>('/api/patches', {
       method: 'POST',
+      body: JSON.stringify(patch),
+    }),
+  updatePatch: (patch: PatchDocument) =>
+    request<{ patch: AnalyzedPatch }>(`/api/patches/${encodeURIComponent(patch.id)}`, {
+      method: 'PUT',
       body: JSON.stringify(patch),
     }),
   deletePatch: (id: string) =>

@@ -25,6 +25,7 @@ export const NotebookView: React.FC<NotebookViewProps> = ({
   const [search, setSearch] = useState('');
   const [tagFilter, setTagFilter] = useState('ALL');
   const [selectedId, setSelectedId] = useState<string>(patches[0]?.id ?? '');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const allTags = useMemo(() => {
     const s = new Set<string>();
@@ -51,14 +52,28 @@ export const NotebookView: React.FC<NotebookViewProps> = ({
   );
 
   const handleExportMd = async (patch: AnalyzedPatch) => {
-    const res = await api.exportPatch(patch);
-    const blob = new Blob([res.markdown], { type: 'text/markdown;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${patch.id}.md`;
-    a.click();
-    URL.revokeObjectURL(url);
+    setErrorMsg(null);
+    try {
+      const res = await api.exportPatch(patch);
+      const blob = new Blob([res.markdown], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${patch.id}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      setErrorMsg(err?.message ?? 'No se pudo exportar el archivo Markdown.');
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    setErrorMsg(null);
+    try {
+      await onDeletePatch(id);
+    } catch (err: any) {
+      setErrorMsg(err?.message ?? 'No se pudo eliminar el patch.');
+    }
   };
 
   return (
@@ -118,13 +133,19 @@ export const NotebookView: React.FC<NotebookViewProps> = ({
       </div>
 
       <div className="lg:col-span-8">
+        {errorMsg && (
+          <div className="mb-3 rounded-lg border border-rose-700/60 bg-rose-950/30 px-4 py-2 text-xs text-rose-300">
+            {errorMsg}
+          </div>
+        )}
         {active ? (
           <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-4">
               <div>
                 <h2 className="text-xl font-bold text-slate-100">{active.title}</h2>
                 <p className="text-xs text-slate-400 mt-1">
-                  Actualizado: {active.updatedAt.slice(0, 10)} · Etiquetas:{' '}
+                  ID: <code className="text-slate-300">{active.id}</code> · Actualizado:{' '}
+                  {active.updatedAt.slice(0, 10)} · Etiquetas:{' '}
                   {active.tags.length > 0 ? active.tags.join(', ') : 'ninguna'}
                 </p>
               </div>
@@ -142,7 +163,7 @@ export const NotebookView: React.FC<NotebookViewProps> = ({
                   <Download className="w-3.5 h-3.5" /> Exportar .md
                 </button>
                 <button
-                  onClick={() => onDeletePatch(active.id)}
+                  onClick={() => handleDelete(active.id)}
                   className="inline-flex items-center gap-1 rounded-lg border border-rose-900/60 bg-rose-950/30 hover:bg-rose-900/50 px-2.5 py-1.5 text-xs text-rose-300 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
