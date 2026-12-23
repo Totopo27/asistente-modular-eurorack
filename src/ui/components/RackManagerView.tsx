@@ -13,11 +13,19 @@ export const RackManagerView: React.FC<RackManagerViewProps> = ({ rack, modules,
   const [newModuleId, setNewModuleId] = useState(modules[0]?.id ?? '');
   const [newAlias, setNewAlias] = useState('');
   const [message, setMessage] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const persist = async (next: RackConfig, msg: string) => {
+    setErrorMsg(null);
+    setMessage(null);
     setDraft(next);
-    await onSaveRack(next);
-    setMessage(msg);
+    try {
+      await onSaveRack(next);
+      setMessage(msg);
+    } catch (err: any) {
+      setDraft(rack);
+      setErrorMsg(err?.message ?? 'No se pudo guardar el rack.');
+    }
   };
 
   const toggleActive = async (instanceId: string) => {
@@ -85,6 +93,12 @@ export const RackManagerView: React.FC<RackManagerViewProps> = ({ rack, modules,
           <Save className="w-4 h-4" /> Guardar cambios
         </button>
       </div>
+
+      {errorMsg && (
+        <div className="rounded-lg border border-rose-700/60 bg-rose-950/30 px-4 py-2 text-xs text-rose-300">
+          {errorMsg}
+        </div>
+      )}
 
       {message && (
         <div className="rounded-lg border border-sky-700/60 bg-sky-950/50 px-4 py-2 text-xs text-sky-200">
