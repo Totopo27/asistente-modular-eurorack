@@ -15,7 +15,7 @@ La nota original (*"Duofonía modular y LFO unipolar"*) presentaba **tres fallos
 | :--- | :--- | :--- |
 | **1. Offset del `A-183-2` colocado *después* del VCA del `A-147-2`** (`VCA Out → A-183-2`) | En el **Doepfer A-183-2**, la tensión de `Offset` se suma **después** del atenuador `Att.`. Mientras el Delay del `A-147-2` está en `0 V` (antes de entrar el vibrato) o cuando bajas la intensidad `Att.` hacia cero, **el `Offset` positivo fijo sigue saliendo hacia los osciladores**, desafinando las notas hacia arriba. | **Invertir el orden:** convertir el LFO bipolar (`-4 V a +4 V`) en **unipolar positivo (`0 V a +4 V`) en el `A-183-2` *antes* de entrar a `A-147-2 VCA In`**. Así, durante el Delay (`0 V`) o al atenuar la intensidad a `0%`, la salida hacia los VCO es **`0.00 V` exactos**. |
 | **2. Disparo de `Delay Reset` en `Cycle Unique` usando `VC MIX` del Mother-32 A** | `VC MIX` al 50% divide la amplitud a la mitad. Si el jumper interno de Gate del **µTune** está en `0V/5V`, el escalón resultante es de solo `+2.5 V`, **insuficiente** frente al mínimo de `6 Vpp` (AC-coupled) que exige `Delay Reset` del `A-147-2`. Incluso en `0V/12V`, trabaja justo en el límite (+6 V) y desperdicia el `VC MIX` de una voz activa. | Usar la sección 1 del **Doepfer A-166 Logic** en modo **`OR`**. El `A-166` detecta cualquier Gate `> +2 V` como `HIGH` (funciona igual con µTune en 5 V o en 12 V) y entrega un pulso rectangular limpio de **`0 V / +12 V`** a `Delay Reset`. |
-| **3. Suma de Pitch + Vibrato asimétrica (`A-185-2` en Voz 1 vs `Maths` en Voz 2) y falta de control maestro de intensidad** | Pasar el `1V/Oct` de la Voz 2 por `Maths CH. 2` introduce riesgo de error de tracking de octava frente al `A-185-2` (0.1% de tolerancia), ya que `Maths` no es un sumador de precisión calibrado `1V/Oct` y sus canales 2/3 pueden variar por tolerancia analógica. Además, faltaba un atenuador maestro único antes de dividir el vibrato. | Enviar el `1V/Oct` de **ambas voces directamente desde µTune** a `VCO 1V/OCT` (tracking microtonal puro de 16 bits). Usar el **`VC MIX` del tercer Mother-32** (DC-coupled) como **atenuador maestro único de intensidad**, repartido por el buffer **`A-180-3`** hacia `VCO MOD` de ambos Mother-32 *(ver nota de verificación y ruta alternativa `1V/Oct` en la Sección 7)*. |
+| **3. Suma de Pitch + Vibrato asimétrica (`A-185-2` en Voz 1 vs `Maths` en Voz 2) y falta de control maestro de intensidad** | Pasar el `1V/Oct` de la Voz 2 por `Maths CH. 2` introduce riesgo de error de tracking de octava frente al `A-185-2` (0.1% de tolerancia), ya que `Maths` no es un sumador de precisión calibrado `1V/Oct` y sus canales 2/3 pueden variar por tolerancia analógica. Además, faltaba un atenuador maestro único antes de dividir el vibrato. | Enviar el `1V/Oct` de **ambas voces directamente desde µTune** a `VCO 1V/OCT` (tracking microtonal puro de 16 bits). Usar el **`VC MIX` del tercer Mother-32** (DC-coupled) como **atenuador maestro único de intensidad**, repartido por el buffer **`A-180-3`** hacia `VCO MOD` de ambos Mother-32 *(ver nota de verificación y ruta alternativa `1V/Oct` en la Sección 8)*. |
 
 ---
 
@@ -25,8 +25,8 @@ La nota original (*"Duofonía modular y LFO unipolar"*) presentaba **tres fallos
 | :--- | :--- |
 | **MOTU M6** | Envía notas MIDI desde el DAW/controlador por cable **MIDI DIN (5 pines)** (`MIDI OUT` → µTune `MIDI IN`). |
 | **Tubbutec µTune** *(base, sin expander)* | Convierte MIDI DIN a **2 canales CV/Gate** en modo **`Cycle Unique`** y aplica la escala/afinación cargada. |
-| **Moog Mother-32 A** *(Voz 1)* | Fuente sonora Voz 1 (`VCO 1V/OCT`, `VCO MOD`, `VCA CV` en `VCA MODE = EG`). Su `MULT` pasivo duplica `GATE-out 1`. |
-| **Moog Mother-32 B** *(Voz 2)* | Fuente sonora Voz 2 (`VCO 1V/OCT`, `VCO MOD`, `VCA CV` en `VCA MODE = EG`). Su `MULT` pasivo duplica `GATE-out 2`. |
+| **Moog Mother-32 A** *(Voz 1)* | Fuente sonora Voz 1 (`VCO 1V/OCT`, `VCO MOD`, `VCA CV` en `VCA MODE = EG`). Su `MULT` buferizado duplica `GATE-out 1`. |
+| **Moog Mother-32 B** *(Voz 2)* | Fuente sonora Voz 2 (`VCO 1V/OCT`, `VCO MOD`, `VCA CV` en `VCA MODE = EG`). Su `MULT` buferizado duplica `GATE-out 2`. |
 | **Moog Mother-32 C** *(3.ª unidad, sin audio)* | **Control Maestro Único de Intensidad del Vibrato** mediante su sección **`VC MIX`** (`MIX 2` → `VC MIX` out), DC-coupled. |
 | **Doepfer A-141-4** *(Quad VCADSR)* | Genera las envolventes de amplitud de Voz 1 y Voz 2 (`Gate 1` / `Gate 2` independientes, parámetros A/D/S/R compartidos). |
 | **Doepfer A-166** *(Dual Logic)* | Combina `GATE-out 1` y `GATE-out 2` en lógica **`OR`** (`0 V / +12 V`) para disparar el `Delay Reset` con cualquier voz. |
@@ -35,7 +35,7 @@ La nota original (*"Duofonía modular y LFO unipolar"*) presentaba **tres fallos
 | **Doepfer A-180-3** *(Dual Buffered Mult)* | Bufferiza y divide el vibrato maestro hacia ambos Mother-32 sin caída de voltaje ni carga entre entradas. |
 | **Make Noise Maths** | **Herramienta de calibración y modo "a tiempo":** `CH. 2` actúa como monitor LED de `0 V` en el bus `SUM`, y `CH. 3` entrega `+5 V` fijos para anular instantáneamente el Delay si se desea inicio inmediato (`0 ms`). |
 | **Doepfer A-185-2** *(Precision Adder)* | En reserva para la **Ruta Alternativa B** (`VCO 1V/OCT`) o transposición de octava por switches. |
-| **Make Noise Multimod** | Reservado para la **opción tentativa de modulación de filtros** (`VCF Cutoff`, Sección 8). |
+| **Make Noise Multimod** | Reservado para la **opción tentativa de modulación de filtros** (`VCF Cutoff`, Sección 9). |
 
 ---
 
@@ -83,17 +83,18 @@ Antes de empezar a conectar cables, deja ajustados los menús, interruptores y c
 2. **Agrupación duofónica y `Cycle Unique` (`CONF → Midi Config → Input Config`):**
    - En `Channel to edit = 1`: asigna `Midi in chan` al canal MIDI que uses (ej. **`1`**).
    - En `Channel to edit = 2`: asigna `Midi in chan` al **mismo** canal MIDI (ej. **`1`**). Al compartir canal MIDI, µTune agrupa los canales 1 y 2 como un instrumento polifónico de 2 voces.
-   - En **`Assign`** (parámetro global del menú): selecciona **`Cycle Unique`**.
+   - En **`Assign`** (parámetro global del menú): selecciona **`Cycle Unique`** para tocar el patch *(nota: durante la afinación inicial de la Sección 5 usaremos temporalmente **`Cycle`** para alternar ambos VCOs con la misma nota).*
    - Ajusta `In bender range` según necesites (ej. `2` semitonos, o `0` si no usas pitch bend).
 3. **Salidas de canal (`CONF → Channel Config`):**
    - Con `Channel to edit = ALL` (en modo `Both unplugged`, ya que no entran cables en `CV-in` ni `GATE-in`):
      - `CV-OUT`: **`Pitch`**
      - `GATE-OUT`: **`Midi Gate`**
      - `Gate-out mode`: **`Normal`** (`0 V` en reposo, `+5 V` o `+12 V` activo).
-4. **Escala y afinación (`TUN`):**
-   - Carga la escala deseada (12-TET o archivo `.scl` microtonal) y verifica que ambos Mother-32 estén afinados al mismo tono de referencia.
+4. **Escala y mapeo (`TUNE`):**
+   - La selección de escala (`.scl`) y mapeo (`Scale mapping`) se realiza en el menú **`TUNE`** (`TUN` en el manual) dentro del flujo de la Sección 5.
 
 ### B. Moog Mother-32 A (Voz 1) y Mother-32 B (Voz 2)
+- **`FREQUENCY` y teclado integrado (`KB`)**: coloca **`FREQUENCY`** totalmente **`Full CCW`**, selecciona **`Octave / Location = 1`** y pulsa la **tecla más grave (`Step 1` / `C`)** en Modo `Keyboard` para bajar el rango base antes de calibrar en la Sección 5 *(no los vuelvas a mover después de calibrar)*.
 - **`VCA MODE`**: **`EG`** en ambos. *(Crítico: nunca en `ON`, o la voz inactiva quedará sonando continuamente como drone).*
 - **`GATE` (jack)**: **Vacío** en ambos (las envolventes vendrán del `A-141-4` por `VCA CV`).
 - **`VCO MOD SOURCE`**: **`EG/VCO MOD`** (arriba).
@@ -125,15 +126,57 @@ Antes de empezar a conectar cables, deja ajustados los menús, interruptores y c
 
 ---
 
-## 5. Tabla de cableado paso a paso
+## 5. Calibración y puesta a punto inicial de los VCOs con µTune (antes de cablear el patch)
+
+> [!IMPORTANT]
+> Realiza este procedimiento **antes de conectar los cables de envolventes, lógica y vibrato** de la Sección 6. Deja encendidos ambos Mother-32 **al menos 15 minutos** antes de calibrar para que sus VCOs analógicos alcancen estabilidad térmica.
+
+### Paso 1: Calibrar el tracking `1V/Oct` de cada VCO (`TOOL → VCO calibration`)
+El **Tubbutec µTune** incluye una herramienta de calibración manual en 11 puntos (`0 V` a `10 V`) dentro de **`TOOL` → `VCO calibration` → `Manual VCO calibration`**. Al emitir voltajes exclusivamente positivos (`0 V a +10 V`), conviene desplazar ambos Mother-32 hacia su registro más grave para aprovechar todo su rango útil de 10 octavas (`8 Hz a 8 kHz`):
+
+1. **Prepara el punto base más grave en Mother-32 A y B** *(sin cables conectados aún)*:
+   - Coloca **`FREQUENCY`** totalmente en **`Full CCW`** (mínimo antihorario, algo más de `-1` octava respecto al centro).
+   - Selecciona la **`Octave / Location = 1`** con las flechas izquierda/derecha del Mother-32 y pulsa la **tecla más grave (`Step 1` / `C` inferior)** del teclado integrado en Modo `Keyboard` (`KB` suma ~`-4 V` respecto a `Octave 5`, por lo que `KB + FREQUENCY Full CCW` ronda `-5 V` y centra la ventana `0..+10 V` del µTune alrededor de `C4` en `+5 V`).
+2. **Conecta únicamente los cables de calibración** *(puedes calibrar un VCO por turno o ambos usando los dos canales)*:
+   - **Mother-32 A:** **`VCO SAW` → `µTune GATE-in 1`** y **`µTune CV-out 1` → `Mother-32 A VCO 1V/OCT`**.
+   - **Mother-32 B:** **`VCO SAW` → `µTune GATE-in 2`** y **`µTune CV-out 2` → `Mother-32 B VCO 1V/OCT`**.
+   - *(El µTune acepta `VCO SAW` o `VCO PULSE` en `GATE-in` sin problema, ya que detecta la frecuencia de cualquier onda básica con un solo cruce por cero por periodo).*
+3. **Ejecuta `Manual VCO calibration` para cada canal:**
+   - Entra en **`TOOL` → `VCO calibration` → `Manual VCO calibration`**, selecciona el canal (`1` para Mother-32 A, luego repite en canal `2` para Mother-32 B).
+   - Selecciona **`0V`** y pulsa **Enter**: el µTune envía `0 V` y registra la frecuencia detectada en la esquina superior izquierda (si en algún ejemplar de Mother-32 `0 V` con `Octave 1` + `Full CCW` resultara demasiado sub-audio para estabilizar la lectura, sube un poco a `Octave 2` o ajusta ligeramente `FREQUENCY`).
+   - Recorre los puntos **`1V` a `10V`**: en cada paso el µTune muestra la diferencia en Hz respecto a la octava esperada; gira la perilla hasta dejar esa diferencia en **`0 Hz`** (o lo más cerca posible dentro de la estabilidad analógica).
+   - **Guarda ambos archivos de calibración** en la tarjeta SD del µTune (las calibraciones son independientes del canal y podrás recargarlas en futuras sesiones sin repetir los 11 puntos).
+4. **Paso crítico al terminar de calibrar:**
+   - **Desconecta `VCO SAW` de `GATE-in 1` y `GATE-in 2`.** El µTune usa detección automática de cables (*plug-in detection*): mientras haya algo conectado en `GATE-in`, muestra `'g'` bajo el canal y cambia al perfil `GATE-IN plugged in`, desactivando tu configuración MIDI de `Both unplugged`.
+   - **Deja intactos `FREQUENCY` y el teclado integrado** de ambos Mother-32: cualquier movimiento posterior suma un nuevo offset interno a `VCO 1V/OCT` y desplaza la calibración. *(Al apagar y volver a encender en otra sesión, confirma que siguen en `Octave 1` + `Step 1` y `FREQUENCY Full CCW`).*
+
+### Paso 2: Cargar afinación y mapeo en el menú `TUNE` (`TUN`)
+Una vez linealizados los VCOs, debes definir tanto el **sistema de afinación** como el **mapeo de teclado** dentro del menú **`TUNE`** del µTune (`TUN` en el manual):
+- **Sistema de afinación (`.scl`):** entra en **`TUNE → Load scale`** y carga desde la tarjeta SD el archivo Scala `.scl` que desees usar (temperamento igual 12-TET o escala microtonal).
+- **Mapeo (`Scale mapping`):** entra en **`TUNE → Scale mapping`** para definir **`Mdl note`** (nota central invariante, p. ej. `60 C5`), **`Mdl volt`** (voltaje correspondiente, p. ej. `5.00 V`), **`Ref note`** (`69 A5`) y **`Ref pitch`** (`440.0 Hz`), o abre un mapeo guardado (`Open`).
+  *(Nota técnica: el µTune v2.06 **no carga archivos `.kbm` directamente**; sus parámetros se configuran desde `Scale mapping` interno. Dejaremos los detalles completos sobre creación y equivalencia de `.scl` y `.kbm` para un tutorial aparte dedicado).*
+
+### Paso 3: Verificación temporal de afinación en modo **`Cycle`** (antes de pasar a `Cycle Unique`)
+Para igualar ambos Mother-32 tocando desde un controlador MIDI o DAW:
+1. Mantén **`CV-out 1` → `Mother-32 A VCO 1V/OCT`** y **`CV-out 2` → `Mother-32 B VCO 1V/OCT`** conectados (con los VCA audibles momentáneamente o monitoreando cada salida `VCO`/`VCF` en el mezclador).
+2. En **`CONF → Midi Config → Input Config`**, cambia temporalmente **`Assign`** de `Cycle Unique` a **`Cycle`**.
+   - *Por qué:* en **`Cycle Unique`**, pulsar repetidamente la misma nota MIDI siempre dispara la misma voz; en **`Cycle`**, cada pulsación de la **misma nota** alterna **`Voz 1 → Voz 2 → Voz 1 → Voz 2`**, permitiéndote comparar ambos VCOs exactamente a la misma altura de referencia.
+3. Pulsa repetidamente una nota de referencia (ej. `C4` o `A4`) y confirma que ambas voces coinciden en tono con tu escala cargada en `TUNE` (ajusta `Mdl volt` en `TUNE → Scale mapping` o la sintonía fina necesaria si hay un ligero corrimiento de octava).
+4. **Al terminar, regresa `Assign` a **`Cycle Unique`** y baja los VCA/volumen al punto de partida de la Sección 4.**
+
+---
+
+## 6. Tabla de cableado paso a paso
+
+> *(Si dejaste conectados `µTune CV-out 1/2 → VCO 1V/OCT` desde la Sección 5, solo confírmalos en los pasos #2 y #3 y asegúrate de que `GATE-in 1/2` estén vacíos).*
 
 ### Bloque 1: MIDI, Pitch y Envolventes Duofónicas (1–2 Voces)
 
 | # | Origen | Destino | Propósito |
 | :---: | :--- | :--- | :--- |
 | 1 | **MOTU M6** `MIDI OUT` (DIN 5 pines) | **µTune** `MIDI IN` (DIN) | Envío de notas MIDI hacia el asignador `Cycle Unique`. |
-| 2 | **µTune** `CV-out 1` | **Mother-32 A** `VCO 1V/OCT` | Pitch `1V/Oct` directo y preciso para Voz 1. |
-| 3 | **µTune** `CV-out 2` | **Mother-32 B** `VCO 1V/OCT` | Pitch `1V/Oct` directo y preciso para Voz 2. |
+| 2 | **µTune** `CV-out 1` | **Mother-32 A** `VCO 1V/OCT` | Pitch `1V/Oct` directo y calibrado para Voz 1. |
+| 3 | **µTune** `CV-out 2` | **Mother-32 B** `VCO 1V/OCT` | Pitch `1V/Oct` directo y calibrado para Voz 2. |
 | 4 | **µTune** `GATE-out 1` | **Mother-32 A** `MULT` (entrada) | Duplica Gate de Voz 1 hacia envolvente y lógica `OR`. |
 | 5 | **Mother-32 A** `MULT 1` | **A-141-4** `Gate 1` | Dispara envolvente de amplitud de Voz 1. |
 | 6 | **A-141-4** `Out 1` | **Mother-32 A** `VCA CV` | Abre el VCA de Voz 1 (`0 a +10 V`, dentro del rango `EG` de 0 a +8 V). |
@@ -166,39 +209,42 @@ Antes de empezar a conectar cables, deja ajustados los menús, interruptores y c
 
 ---
 
-## 6. Calibración y puesta a punto (en 3 minutos)
+## 7. Puesta a punto del vibrato y alternancia de modos
 
-### Paso 1: Afinar ambos Mother-32 sin vibrato
-1. Asegúrate de que **`VC MIX` del Mother-32 C** esté en **`Full CCW`** (0% de vibrato).
-2. Toca una nota repetida en MIDI (ej. `C4` o `A4`): en `Cycle Unique`, la misma nota repetida usará siempre la misma voz; toca una segunda nota distinta (ej. `D4`) para escuchar la otra voz, y ajusta las perillas `FREQUENCY` de Mother-32 A y B hasta que ambos oscilen afinados respecto a tu referencia en µTune.
-
-### Paso 2: Calibrar el valle exacto de `0 V` en el `A-183-2` (sin osciloscopio)
-1. En **Maths**, pon el atenuverter de **`CH. 2`** en **`Full CW`** y confirma que **`CH. 1`**, **`CH. 3`** y **`CH. 4`** están exactamente en **`12:00`** (sin cables en sus `Variable Out`).
-2. Baja temporalmente el **`Rate` del A-147-2** para que oscile lento (~0.5 Hz, 1 ciclo cada 2 segundos).
-3. Con la perilla `Att.` del `A-183-2` alrededor de las **`12:00`** (50%, reduciendo `±4 V` a `±2 V`), observa los **LEDs del bus `SUM` de Maths**:
+### Paso 1: Calibrar el valle exacto de `0 V` en el `A-183-2` (sin osciloscopio)
+1. Asegúrate de que **`VC MIX` del Mother-32 C** esté en **`Full CCW`** (0% de vibrato) mientras calibras el LFO.
+2. En **Maths**, pon el atenuverter de **`CH. 2`** en **`Full CW`** y confirma que **`CH. 1`**, **`CH. 3`** y **`CH. 4`** están exactamente en **`12:00`** (sin cables en sus `Variable Out`).
+3. Baja temporalmente el **`Rate` del A-147-2** para que oscile lento (~0.5 Hz, 1 ciclo cada 2 segundos).
+4. Con la perilla `Att.` del `A-183-2` alrededor de las **`12:00`** (50%, reduciendo `±4 V` a `±2 V`), observa los **LEDs del bus `SUM` de Maths**:
    - Si el **LED rojo** (negativo) parpadea, el valle sigue por debajo de `0 V`.
    - Sube lentamente la perilla **`Offset`** del `A-183-2` hasta el punto exacto donde el **LED rojo se apague por completo en todo el ciclo** y el **LED verde** (positivo) llegue a apagarse suavemente justo en el valle antes de volver a brillar.
    - En ese punto, la señal es exactamente **`0.00 V` a `+4.00 V`**. Ya puedes subir el `Rate` del `A-147-2` a velocidad musical de vibrato (~5 Hz).
    *(Opcional: una vez calibrado, puedes desconectar el cable #15 de `A-183-2 Out 2 → Maths CH. 2` si necesitas Maths libre, o dejarlo conectado como indicador permanente).*
 
-### Paso 3: Verificación rápida de `VCO MOD` (prueba de DC-coupling y simetría)
+### Paso 2: Verificación rápida de `VCO MOD` (prueba de DC-coupling y simetría)
 El manual del Mother-32 indica que `VCO MOD` sustituye la normalización del `EG` interno, pero no documenta explícitamente el rango de voltaje ni el acoplamiento DC de ese jack. Haz esta prueba de 10 segundos:
 1. Mantén una sola nota sostenida, pon `A-147-2 Rate` muy lento (~0.2 Hz) y `Delay` en `Full CW`.
 2. Sube despacio **`VC MIX` del Mother-32 C** (ej. a las `10:00` u `11:00`).
 3. **Qué debes escuchar:**
    - El pitch parte de la afinación base, **sube por encima de la nota** y **regresa exactamente a la afinación base** sin caer nunca por debajo de ella. Esto confirma que `VCO MOD` es *DC-coupled* y respeta la polaridad positiva.
-   - Compara ambas voces tocando la misma nota primero en Voz 1 y luego forzando Voz 2: si por tolerancia de fábrica uno de los potenciómetros `VCO MOD AMOUNT` vibra apenas más ancho que el otro, reduce ligeramente `VCO MOD AMOUNT` de la voz más profunda hasta igualarlas. **A partir de ahí no vuelvas a tocarlos:** controla la intensidad global exclusivamente con **`VC MIX` del Mother-32 C**.
-4. *(Si en tu unidad específica notaras que `VCO MOD` recorta graves o comprime la onda positiva hacia abajo por acoplamiento AC, pasa directamente a la **Ruta Alternativa B** de la Sección 7).*
+   - Compara ambas voces tocando la misma nota primero en Voz 1 y luego forzando Voz 2 *(o cambiando un momento a `Cycle` si quieres alternarlas con la misma tecla)*: si por tolerancia de fábrica uno de los potenciómetros `VCO MOD AMOUNT` vibra apenas más ancho que el otro, reduce ligeramente `VCO MOD AMOUNT` de la voz más profunda hasta igualarlas. **A partir de ahí no vuelvas a tocarlos:** controla la intensidad global exclusivamente con **`VC MIX` del Mother-32 C**.
+4. *(Si en tu unidad específica notaras que `VCO MOD` recorta graves o comprime la onda positiva hacia abajo por acoplamiento AC, pasa directamente a la **Ruta Alternativa B** de la Sección 8).*
 
-### Paso 4: Alternar el vibrato "A tiempo" vs "Retrasado"
-- **Modo Retrasado (Delay activo):** Deja `A-147-2 VCA CV` libre (normalizado a `Delay Out`). Gira la perilla **`Delay`** hacia la izquierda (`CCW`) para elegir cuánto tarda el vibrato en entrar suavemente tras el flanco de nota.
+### Paso 3: Alternar el vibrato "A tiempo" vs "Retrasado"
+- **Modo Retrasado (Delay activo):**
+  1. **Requisito indispensable (`Delay Reset`):** El retardo del `A-147-2` **solo se dispara si su entrada `Delay Reset` recibe un Gate en cada nota**. Verifica que tengas conectado el **Bloque 2** completo:
+     - `µTune GATE-out 1` → `Mother-32 A MULT` → **`MULT 2` → `A-166 Input 1`**
+     - `µTune GATE-out 2` → `Mother-32 B MULT` → **`MULT 2` → `A-166 Input 2`** *(con `Input 3` vacío)*
+     - **`A-166 OR Out` → `A-147-2 Delay Reset`** *(entrega un pulso limpio `0 V / +12 V` cuando suena cualquiera de las dos voces)*.
+     - *(Sin este cable en `Delay Reset`, la rampa interna `Delay Out` sube una sola vez a `+5 V` y queda abierta permanentemente, por lo que mover la perilla `Delay` hacia `CCW` no generará ningún retardo).*
+  2. Deja **`A-147-2 VCA CV`** libre (normalizado a `Delay Out`) y gira la perilla **`Delay`** hacia la izquierda (`CCW`) para ajustar cuánto tarda el vibrato en entrar suavemente tras cada flanco en `Delay Reset`.
 - **Modo A Tiempo (dos formas de hacerlo):**
   1. **Con la perilla:** Gira **`Delay`** a **`Full CW`** (~5 ms, entrada inmediata sin clics).
-  2. **Instantáneo sin perder tu posición de `Delay` (`0 ms` reales):** Deja `Maths CH. 3 Signal Input` vacío, gira **`Maths CH. 3`** a **`Full CW`** (`+5 V` constantes) y conecta **`Maths CH. 3 Variable Out` → `A-147-2 VCA CV`**. Con ese cable conectado, el VCA queda abierto al 100% (`0 ms` de retardo, vibrato a tiempo). Desconecta ese cable en `VCA CV` para volver al instante a tu retardo configurado.
+  2. **Instantáneo sin perder tu posición de `Delay` (`0 ms` reales):** Deja `Maths CH. 3 Signal Input` vacío, gira **`Maths CH. 3`** a **`Full CW`** (`+5 V` constantes) y conecta **`Maths CH. 3 Variable Out` → `A-147-2 VCA CV`**. Con ese cable conectado, el `VCA` ignora `Delay Out` y queda abierto al 100% (`0 ms` de retardo, vibrato a tiempo). Desconecta ese cable en `VCA CV` para volver al instante al retardo gobernado por `Delay Reset` y tu perilla `Delay`.
 
 ---
 
-## 7. Guía de edición y modificación del patch
+## 8. Guía de edición y modificación del patch
 
 Adapta el comportamiento del sistema según tu estilo de interpretación:
 
@@ -240,7 +286,7 @@ Si por cualquier motivo prefieres inyectar Pitch + Vibrato directamente en **`VC
 
 ---
 
-## 8. Opción tentativa futura: Modulación conjunta de filtros (`VCF Cutoff`)
+## 9. Opción tentativa futura: Modulación conjunta de filtros (`VCF Cutoff`)
 
 > [!IMPORTANT]
 > **Estado: Tentativa (no conectar hasta validar el vibrato).** Según lo solicitado, los filtros permanecen sin modular en el patch actual.
@@ -255,14 +301,14 @@ Una vez validado el vibrato duofónico, **`Make Noise Multimod`** y **`Maths CH.
 
 ---
 
-## 9. Checklist rápido y solución de problemas (Troubleshooting)
+## 10. Checklist rápido y solución de problemas (Troubleshooting)
 
 - [ ] **¿Suena una nota fija de fondo cuando toco 1 sola voz?**
   Revisa que **`VCA MODE`** esté en **`EG`** (no en `ON`) en **ambos** Mother-32, y que el jack `GATE` de los Mother-32 esté vacío.
 - [ ] **¿Las notas suenan desafinadas hacia arriba cuando subo el vibrato o durante el Delay?**
   El `Offset` del `A-183-2` está muy alto. Baja `VC MIX` del Mother-32 C a `0%`, revisa el paso de calibración en `Maths CH. 2` y ajusta el `Offset` del `A-183-2` hasta que el LED rojo de `SUM` nunca encienda y el verde toque el apagado (`0 V`) en el valle.
 - [ ] **¿El vibrato sube y también baja de la nota en lugar de ser solo positivo?**
-  Confirma que el `A-183-2` está conectado **antes** de `A-147-2 VCA In` (cable #14 enchufado), que `A-147-2 VCA Mode` está en **`VCA`** (no `Pol.`), y realiza la prueba lenta de `VCO MOD` (Sección 6, Paso 3). Si `VCO MOD` acoplara en AC en tu unidad, cambia a la Ruta Alternativa B (`VCO 1V/OCT`).
+  Confirma que el `A-183-2` está conectado **antes** de `A-147-2 VCA In` (cable #14 enchufado), que `A-147-2 VCA Mode` está en **`VCA`** (no `Pol.`), y realiza la prueba lenta de `VCO MOD` (Sección 7, Paso 2). Si `VCO MOD` acoplara en AC en tu unidad, cambia a la Ruta Alternativa B (`VCO 1V/OCT`).
 - [ ] **¿Solo una voz dispara el retardo del vibrato?**
   Verifica en `µTune` que los canales 1 y 2 compartan el mismo `Midi in chan` con `Assign = Cycle Unique`, y comprueba que tanto `GATE-out 1` como `GATE-out 2` lleguen a `A-166 Input 1` e `Input 2` con `Input 3` vacío y `OR Out` conectado a `A-147-2 Delay Reset`.
 - [ ] **¿El vibrato nunca entra (se queda mudo aunque suba `VC MIX`)?**

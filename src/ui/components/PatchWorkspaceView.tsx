@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  Copy,
   Download,
   Info,
   Lightbulb,
@@ -32,6 +33,8 @@ interface PatchWorkspaceViewProps {
   rack: RackConfig;
   modules: ModuleSpec[];
   initialPatch?: AnalyzedPatch | null;
+  savedPatchIds?: string[];
+  theme?: 'dark' | 'light';
   onPatchSaved: (saved: AnalyzedPatch) => void;
 }
 
@@ -323,6 +326,8 @@ export const PatchWorkspaceView: React.FC<PatchWorkspaceViewProps> = ({
   rack,
   modules,
   initialPatch,
+  savedPatchIds = [],
+  theme = 'dark',
   onPatchSaved,
 }) => {
   const modulesMap = useMemo(() => new Map(modules.map((m) => [m.id, m])), [modules]);
@@ -426,20 +431,47 @@ export const PatchWorkspaceView: React.FC<PatchWorkspaceViewProps> = ({
     });
   };
 
+  const isSavedPatch = savedPatchIds.includes(doc.id);
+
+  const buildCopyId = (title: string): string => {
+    const slug =
+      title
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'patch-copia';
+    if (slug !== doc.id && !savedPatchIds.includes(slug)) return slug;
+    return `${slug}-${Date.now().toString().slice(-4)}`;
+  };
+
   const handleSave = async () => {
     const cleanId =
       doc.id && /^[a-zA-Z0-9_-]+$/.test(doc.id)
         ? doc.id
-        : doc.title
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/^-|-$/g, '') || `patch-${Date.now()}`;
+        : buildCopyId(doc.title);
 
     const res = await api.savePatch({ ...doc, id: cleanId });
     setDoc(res.patch);
     setAnalyzed(res.patch);
     onPatchSaved(res.patch);
     setStatusBanner(`Patch guardado como "${cleanId}.json" y exportado a "${cleanId}.md" en data/patches/.`);
+  };
+
+  const handleSaveAsCopy = async () => {
+    const now = new Date().toISOString();
+    const copyId = buildCopyId(doc.title);
+    const res = await api.savePatch({
+      ...doc,
+      id: copyId,
+      createdAt: now,
+    });
+    setDoc(res.patch);
+    setAnalyzed(res.patch);
+    onPatchSaved(res.patch);
+    setStatusBanner(
+      `Copia nueva guardada como "${copyId}.json" y "${copyId}.md" en data/patches/ (sin sobrescribir el original).`,
+    );
   };
 
   const handleDesign = async () => {
@@ -505,14 +537,33 @@ export const PatchWorkspaceView: React.FC<PatchWorkspaceViewProps> = ({
             >
               <Download className="w-3.5 h-3.5" /> Descargar Markdown
             </button>
+            {(isSavedPatch || doc.connections.length > 0) && (
+              <button
+                onClick={handleSaveAsCopy}
+                title="Guarda un archivo nuevo en el Cuaderno sin sobrescribir el patch original"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-700/70 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs font-medium text-emerald-300 cursor-pointer"
+              >
+                <Copy className="w-3.5 h-3.5" /> Guardar como copia
+              </button>
+            )}
             <button
               onClick={handleSave}
               className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-1.5 text-xs font-medium text-white cursor-pointer"
             >
-              <Save className="w-3.5 h-3.5" /> Guardar y Verificar
+              <Save className="w-3.5 h-3.5" /> {isSavedPatch ? 'Actualizar y Verificar' : 'Guardar y Verificar'}
             </button>
           </div>
         </div>
+
+        <p className="text-[11px] text-slate-400">
+          {isSavedPatch ? (
+            <>
+              Editando <code className="text-slate-300">{doc.id}.json</code>: <strong>Actualizar y Verificar</strong> sobrescribe este patch; si cambiaste el nombre o quieres conservar el original, usa <strong>Guardar como copia</strong>.
+            </>
+          ) : (
+            'Patch nuevo sin guardar aún en el Cuaderno.'
+          )}
+        </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
           <input
@@ -633,7 +684,7 @@ export const PatchWorkspaceView: React.FC<PatchWorkspaceViewProps> = ({
       {activeTab === 'diagram' && (
         <div className="space-y-3">
           {analyzed ? (
-            <PatchDiagram patch={analyzed} rack={rack} modules={modulesMap} />
+            <PatchDiagram patch={analyzed} rack={rack} modules={modulesMap} theme={theme} />
           ) : (
             <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-8 text-center text-sm text-slate-400">
               Agrega conexiones en la pestaña 1 o diseña un patch en la pestaña 4 para generar el diagrama visual.

@@ -5,11 +5,11 @@
   "manufacturer": "Moog Music",
   "category": "Semi-Modular Analog Synthesizer",
   "hp": 60,
-  "revision": 1,
-  "lastReviewed": "2026-12-14",
+  "revision": 2,
+  "lastReviewed": "2026-12-23",
   "sources": ["Mother_32_Manual.pdf"],
-  "summary": "Sintetizador analógico semimodular monofónico con 1 VCO (diente de sierra y pulso), filtro Moog Ladder (paso bajo / paso alto), VCA, LFO, envolvente AD/ASD, mezclador VC Mix, múltiple pasivo y secuenciador.",
-  "roleInSystem": "Actúa como voz analógica completa o, al silenciar su audio, como caja de herramientas de modulación (VC Mix DC-coupled, LFO, EG, Multiple).",
+  "summary": "Sintetizador analógico semimodular monofónico con 1 VCO (diente de sierra y pulso), filtro Moog Ladder (paso bajo / paso alto), VCA, LFO, envolvente AD/ASD, mezclador VC Mix, múltiple buferizado 1-a-2 y secuenciador.",
+  "roleInSystem": "Actúa como voz analógica completa o, al silenciar su audio, como caja de herramientas de modulación (VC Mix DC-coupled, LFO, EG, Multiple buferizado).",
   "jacks": [
     { "id": "ext-audio", "label": "EXT. AUDIO", "direction": "input", "signalTypes": ["audio"], "polarity": "audio", "voltageRange": "±5V típico", "group": "Audio", "description": "Entrada de audio externo normalizada al ruido blanco; el control MIX mezcla entre el VCO y esta entrada." },
     { "id": "mix-cv", "label": "MIX CV", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "bipolar", "voltageRange": "-5V a +5V", "group": "Audio", "description": "Modula por voltaje el balance entre el VCO interno y EXT. AUDIO / Noise." },
@@ -31,9 +31,9 @@
     { "id": "mix-2", "label": "MIX 2", "direction": "input", "signalTypes": ["cv-mod", "cv-pitch", "audio", "gate"], "polarity": "bipolar", "voltageRange": "Normalizado a +5V", "group": "VC Mix", "description": "Segunda entrada del VC Mix (normalizada a +5V si está vacía)." },
     { "id": "vc-mix-ctrl", "label": "VC MIX CTRL", "direction": "input", "signalTypes": ["cv-mod"], "polarity": "unipolar-positive", "voltageRange": "0 a +5V", "group": "VC Mix", "description": "Controla por voltaje la mezcla entre MIX 1 y MIX 2 (con la perilla VC MIX al mínimo actúa como VCA de MIX 2)." },
     { "id": "vc-mix-out", "label": "VC MIX", "direction": "output", "signalTypes": ["cv-mod", "audio", "utility"], "polarity": "bipolar", "voltageRange": "DC-coupled", "group": "VC Mix", "description": "Salida acoplada en CC del mezclador/atenuador VC Mix." },
-    { "id": "mult-in", "label": "MULT (Entrada)", "direction": "input", "signalTypes": ["audio", "cv-pitch", "cv-mod", "gate", "trigger", "clock"], "polarity": "passive", "group": "Multiple", "description": "Entrada del múltiple pasivo 1-a-2 del Mother-32." },
-    { "id": "mult-1", "label": "MULT 1", "direction": "output", "signalTypes": ["audio", "cv-pitch", "cv-mod", "gate", "trigger", "clock"], "polarity": "passive", "group": "Multiple", "description": "Copia pasiva 1 del múltiple." },
-    { "id": "mult-2", "label": "MULT 2", "direction": "output", "signalTypes": ["audio", "cv-pitch", "cv-mod", "gate", "trigger", "clock"], "polarity": "passive", "group": "Multiple", "description": "Copia pasiva 2 del múltiple." },
+    { "id": "mult-in", "label": "MULT (Entrada)", "direction": "input", "signalTypes": ["audio", "cv-pitch", "cv-mod", "gate", "trigger", "clock"], "polarity": "bipolar", "group": "Multiple", "description": "Entrada del múltiple buferizado 1-a-2 del Mother-32 (diseñado como divisor de señal sin caída de voltaje; no usar para mezclar)." },
+    { "id": "mult-1", "label": "MULT 1", "direction": "output", "signalTypes": ["audio", "cv-pitch", "cv-mod", "gate", "trigger", "clock"], "polarity": "bipolar", "group": "Multiple", "description": "Salida buferizada 1 del múltiple MULT." },
+    { "id": "mult-2", "label": "MULT 2", "direction": "output", "signalTypes": ["audio", "cv-pitch", "cv-mod", "gate", "trigger", "clock"], "polarity": "bipolar", "group": "Multiple", "description": "Salida buferizada 2 del múltiple MULT." },
     { "id": "gate-in", "label": "GATE", "direction": "input", "signalTypes": ["gate", "trigger"], "polarity": "digital", "voltageRange": "0 a +5V", "group": "Control", "description": "Dispara el generador de envolvente interno (EG)." },
     { "id": "eg-out", "label": "EG", "direction": "output", "signalTypes": ["cv-mod"], "polarity": "unipolar-positive", "voltageRange": "0 a +7.5V aprox.", "group": "Control", "description": "Salida del generador de envolvente interno." },
     { "id": "kb-out", "label": "KB", "direction": "output", "signalTypes": ["cv-pitch"], "polarity": "bipolar", "voltageRange": "-5V a +5V", "group": "Control", "description": "Voltaje 1V/Oct del teclado o secuenciador interno." },
@@ -64,6 +64,7 @@
   "practicalNotes": [
     "En patches polifónicos de 1 a 2 voces usando envolventes externas en VCA CV, mantén VCA MODE en EG (no en ON) para que la voz inactiva permanezca en silencio.",
     "La sección VC MIX está acoplada en CC (DC-coupled): con MIX 1 vacío (0V), actúa como un atenuador maestro lineal para cualquier CV conectado en MIX 2.",
+    "El bloque [MULT, MULT 1, MULT 2] del Mother-32 es buferizado (no pasivo): evita caídas de voltaje al dividir CV 1V/Oct, VCO o clock, pero no debe usarse como mezclador.",
     "El manual no detalla si el jack VCO MOD es DC-coupled o AC-coupled; si aplicas un vibrato unipolar positivo allí, verifica a oído que el tono suba y vuelva exacto a la nota base."
   ]
 }

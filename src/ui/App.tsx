@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookMarked, BookOpen, Cpu, SlidersHorizontal } from 'lucide-react';
+import { BookMarked, BookOpen, Cpu, Moon, SlidersHorizontal, Sun } from 'lucide-react';
 import type { AnalyzedPatch, ModuleSpec, RackConfig } from '../core/types';
 import { api } from './api';
 import { ModuleLibraryView } from './components/ModuleLibraryView';
@@ -11,6 +11,13 @@ type AppSection = 'workspace' | 'library' | 'rack' | 'notebook';
 
 export function App() {
   const [section, setSection] = useState<AppSection>('workspace');
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      return localStorage.getItem('eurorack-theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
   const [modules, setModules] = useState<ModuleSpec[]>([]);
   const [rack, setRack] = useState<RackConfig | null>(null);
   const [patches, setPatches] = useState<AnalyzedPatch[]>([]);
@@ -43,6 +50,15 @@ export function App() {
   useEffect(() => {
     loadAll();
   }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem('eurorack-theme', theme);
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  }, [theme]);
 
   if (loading) {
     return (
@@ -82,25 +98,38 @@ export function App() {
             </p>
           </div>
 
-          <nav className="flex flex-wrap gap-1.5">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => setSection(item.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer transition ${
-                    section === item.id
-                      ? 'bg-sky-600 text-white shadow'
-                      : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  {item.label}
-                </button>
-              );
-            })}
-          </nav>
+          <div className="flex flex-wrap items-center gap-2">
+            <nav className="flex flex-wrap gap-1.5">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setSection(item.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer transition ${
+                      section === item.id
+                        ? 'bg-sky-600 text-white shadow'
+                        : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    {item.label}
+                  </button>
+                );
+              })}
+            </nav>
+
+            <button
+              type="button"
+              onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+              aria-pressed={theme === 'light'}
+              title={theme === 'dark' ? 'Cambiar a tema claro de alto contraste' : 'Volver a tema oscuro'}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 cursor-pointer transition"
+            >
+              {theme === 'dark' ? <Sun className="w-3.5 h-3.5 text-amber-300" /> : <Moon className="w-3.5 h-3.5 text-sky-400" />}
+              {theme === 'dark' ? 'Tema claro' : 'Tema oscuro'}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -111,6 +140,8 @@ export function App() {
             rack={rack}
             modules={modules}
             initialPatch={workspacePatch}
+            savedPatchIds={patches.map((p) => p.id)}
+            theme={theme}
             onPatchSaved={(saved) => {
               setPatches((prev) => [saved, ...prev.filter((p) => p.id !== saved.id)]);
             }}
@@ -147,6 +178,7 @@ export function App() {
             patches={patches}
             rack={rack}
             modules={modules}
+            theme={theme}
             onLoadInWorkspace={(p) => {
               setWorkspacePatch(p);
               setSection('workspace');

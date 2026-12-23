@@ -166,10 +166,16 @@ export function analyzePatch(
         });
       }
 
-      // Passive multiple multi-source check
-      const passiveInput = to.jack.direction === 'input' && to.jack.polarity === 'passive';
-      if ((to.jack.direction === 'bidirectional' || passiveInput) && from.jack.direction === 'output') {
-        const groupKey = `${to.instance.instanceId}:${to.jack.group ?? to.jack.id}`;
+      // Multiple multi-source check (passive groups and buffered splitter inputs)
+      const isPassiveMultTarget =
+        to.jack.polarity === 'passive' &&
+        (to.jack.direction === 'bidirectional' || to.jack.direction === 'input');
+      const isBufferedMultInput =
+        (to.module?.id === 'doepfer-a-180-3' && (to.jack.id === 'in-1' || to.jack.id === 'in-2')) ||
+        (to.module?.id === 'moog-mother-32' && to.jack.id === 'mult-in');
+
+      if ((isPassiveMultTarget || isBufferedMultInput) && from.jack.direction === 'output') {
+        const groupKey = `${to.instance.instanceId}:${isPassiveMultTarget ? (to.jack.group ?? to.jack.id) : to.jack.id}`;
         const prev = passiveMultipleSources.get(groupKey) ?? 0;
         passiveMultipleSources.set(groupKey, prev + 1);
         if (prev >= 1) {
@@ -177,11 +183,35 @@ export function analyzePatch(
             id: `adv-pmult-${conn.id}`,
             severity: 'caution',
             code: 'PASSIVE_MULT_MULTI_SOURCE',
-            title: 'Múltiples salidas en un mismo múltiple pasivo',
-            detail: `${to.alias} (${to.jack.group ?? to.jackLabel}) está recibiendo más de una salida a la vez. Un múltiple pasivo no mezcla de forma segura: usa un sumador o mezclador (como A-185-2, A-135-2 o Maths).`,
+            title: isPassiveMultTarget
+              ? 'Múltiples salidas en un mismo múltiple pasivo'
+              : 'Múltiples salidas en entrada de múltiple buferizado',
+            detail: isPassiveMultTarget
+              ? `${to.alias} (${to.jack.group ?? to.jackLabel}) está recibiendo más de una salida a la vez. Un múltiple pasivo no mezcla de forma segura: usa un sumador o mezclador (como A-185-2, A-135-2 o Maths).`
+              : `${to.alias} (${to.jackLabel}) está recibiendo más de una salida a la vez. Un múltiple buferizado solo divide una señal de entrada hacia sus salidas; para mezclar usa un sumador o mezclador (como A-185-2, A-135-2 o Maths).`,
             connectionId: conn.id,
           });
         }
+      }
+
+      // Passive vs buffered multiple signal suitability check
+      const isPitchPrimarySource =
+        !conn.signalTypeOverride && from.jack.signalTypes[0] === 'cv-pitch';
+      const isCriticalForPassiveMult =
+        inferredSignalType === 'cv-pitch' ||
+        isPitchPrimarySource ||
+        from.jack.group === 'VCO' ||
+        from.jack.id.startsWith('vco-') ||
+        (from.module?.id === 'make-noise-multiwave' && from.jack.signalTypes.includes('audio'));
+      if (isPassiveMultTarget && from.jack.direction === 'output' && isCriticalForPassiveMult) {
+        advisories.push({
+          id: `adv-pmult-sig-${conn.id}`,
+          severity: 'caution',
+          code: 'PASSIVE_MULT_CRITICAL_SIGNAL',
+          title: 'Señal de VCO o Pitch 1V/Oct en un múltiple pasivo',
+          detail: `${from.alias} (${from.jackLabel}) entra al múltiple pasivo ${to.alias} (${to.jackLabel}). Los múltiples pasivos (como el A-180-2) son ideales para Gates, Triggers o Clocks, pero provocan caída de voltaje e interacción por impedancia en salidas de VCO o CV 1V/Oct. Usa un múltiple buferizado de tu rack: Doepfer A-180-3 o el bloque [MULT, MULT 1, MULT 2] de los Moog Mother-32.`,
+          connectionId: conn.id,
+        });
       }
 
       // Bipolar LFO into unipolar-positive input tip

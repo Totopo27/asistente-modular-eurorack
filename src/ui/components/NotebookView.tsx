@@ -8,6 +8,7 @@ interface NotebookViewProps {
   patches: AnalyzedPatch[];
   rack: RackConfig;
   modules: ModuleSpec[];
+  theme?: 'dark' | 'light';
   onLoadInWorkspace: (patch: AnalyzedPatch) => void;
   onDeletePatch: (id: string) => Promise<void>;
 }
@@ -16,6 +17,7 @@ export const NotebookView: React.FC<NotebookViewProps> = ({
   patches,
   rack,
   modules,
+  theme = 'dark',
   onLoadInWorkspace,
   onDeletePatch,
 }) => {
@@ -162,7 +164,7 @@ export const NotebookView: React.FC<NotebookViewProps> = ({
               </div>
             )}
 
-            <PatchDiagram patch={active} rack={rack} modules={modulesMap} />
+            <PatchDiagram patch={active} rack={rack} modules={modulesMap} theme={theme} />
           </div>
         ) : (
           <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-8 text-center text-sm text-slate-400">

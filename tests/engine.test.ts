@@ -358,6 +358,26 @@ describe('Eurorack Core Engine (TDD)', () => {
     ])).toEqual(['2']);
   });
 
+  it('warns when sending a VCO or 1V/Oct signal into a passive multiple instead of a buffered multiple', () => {
+    const patch = new OfflinePatchDesigner().design({
+      presetId: 'duophonic-vibrato', rack, modules: modulesMap, activeInstanceIds: [],
+    });
+    const critical = (connections: PatchDocument['connections']) =>
+      analyzePatch({ ...patch, connections }, rack, modulesMap).verification.advisories
+        .filter((a) => a.code === 'PASSIVE_MULT_CRITICAL_SIGNAL')
+        .map((a) => a.connectionId);
+
+    expect(
+      critical([
+        { id: 'vco-passive', from: { instanceId: 'mother-32-1', jackId: 'vco-saw' }, to: { instanceId: 'a-180-2-1', jackId: 'grp1-1' } },
+        { id: 'pitch-passive', from: { instanceId: 'utune-1', jackId: 'cv-out-1' }, to: { instanceId: 'a-180-2-1', jackId: 'grp2-1' } },
+        { id: 'gate-passive', from: { instanceId: 'utune-1', jackId: 'gate-out-1' }, to: { instanceId: 'a-180-2-1', jackId: 'grp1-2' } },
+        { id: 'vco-buf-a180', from: { instanceId: 'mother-32-1', jackId: 'vco-saw' }, to: { instanceId: 'a-180-3-1', jackId: 'in-1' } },
+        { id: 'pitch-buf-m32', from: { instanceId: 'utune-1', jackId: 'cv-out-1' }, to: { instanceId: 'mother-32-3', jackId: 'mult-in' } },
+      ]),
+    ).toEqual(['vco-passive', 'pitch-passive']);
+  });
+
   it('completes a partial QPAS stereo pair without duplicating the existing cable', () => {
     const base = new OfflinePatchDesigner().design({
       presetId: 'duophonic-vibrato', rack, modules: modulesMap, activeInstanceIds: ['qpas-1', 'xoh-1'],

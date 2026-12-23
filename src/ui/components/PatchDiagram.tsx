@@ -110,9 +110,15 @@ interface PatchDiagramProps {
   patch: AnalyzedPatch;
   rack: RackConfig;
   modules: Map<string, ModuleSpec>;
+  theme?: 'dark' | 'light';
 }
 
-export const PatchDiagram: React.FC<PatchDiagramProps> = ({ patch, rack, modules }) => {
+export const PatchDiagram: React.FC<PatchDiagramProps> = ({
+  patch,
+  rack,
+  modules,
+  theme = 'dark',
+}) => {
   const { nodes, edges } = useMemo(() => {
     const rackMap = new Map(rack.instances.map((i) => [i.instanceId, i]));
     const usedIds = new Set<string>();
@@ -198,14 +204,14 @@ export const PatchDiagram: React.FC<PatchDiagramProps> = ({ patch, rack, modules
           strokeWidth: c.inferredSignalType === 'audio' ? 2.6 : 1.8,
           strokeDasharray: st.dashed ? '6 4' : undefined,
         },
-        labelStyle: { fill: '#e2e8f0', fontSize: 10, fontWeight: 500 },
-        labelBgStyle: { fill: '#0f172a', fillOpacity: 0.85 },
+        labelStyle: { fill: theme === 'light' ? '#0f172a' : '#e2e8f0', fontSize: 10, fontWeight: 500 },
+        labelBgStyle: { fill: theme === 'light' ? '#ffffff' : '#0f172a', fillOpacity: 0.9 },
         markerEnd: { type: MarkerType.ArrowClosed, color: st.color },
       };
     });
 
     return { nodes: builtNodes, edges: builtEdges };
-  }, [patch, rack, modules]);
+  }, [patch, rack, modules, theme]);
 
   if (nodes.length === 0) {
     return (
@@ -226,8 +232,8 @@ export const PatchDiagram: React.FC<PatchDiagramProps> = ({ patch, rack, modules
         ))}
       </div>
       <div className="h-[520px] w-full rounded-xl border border-slate-800 bg-slate-950 overflow-hidden">
-        <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} fitView>
-          <Background color="#1e293b" gap={20} />
+        <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} colorMode={theme} fitView>
+          <Background color={theme === 'light' ? '#cbd5e1' : '#1e293b'} gap={20} />
           <Controls />
         </ReactFlow>
       </div>
