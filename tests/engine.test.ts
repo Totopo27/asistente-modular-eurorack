@@ -584,4 +584,75 @@ describe('Eurorack Core Engine (TDD)', () => {
     expect(md).toContain(`# ${base.title}`);
     expect(md).toContain('```mermaid');
   });
+
+  it('escapes Mermaid labels, preserves arrows, avoids node ID collisions, and escapes Markdown table cells', () => {
+    const designer = new OfflinePatchDesigner();
+    const base = designer.design({
+      presetId: 'expressive-touch',
+      rack,
+      modules: modulesMap,
+      activeInstanceIds: ['mother-32-1', 'xoh-1'],
+    });
+
+    const rackCopy = structuredClone(rack);
+    const m1 = rackCopy.instances.find((i) => i.instanceId === 'mother-32-1')!;
+    m1.alias = 'Mother "1" | `tick` <tag> Line1\nLine2';
+    rackCopy.instances.push({
+      instanceId: 'mod-1',
+      moduleId: 'moog-mother-32',
+      alias: 'Dash Mod',
+      active: true,
+      order: 99,
+    });
+    rackCopy.instances.push({
+      instanceId: 'mod_1',
+      moduleId: 'make-noise-xoh',
+      alias: 'Underscore Mod',
+      active: true,
+      order: 100,
+    });
+
+    const patchWithCollision = analyzePatch(
+      {
+        ...base,
+        title: 'Title\nSecondLine',
+        createdAt: '2026-01-01\n# InjectedCreated',
+        updatedAt: '2026-01-02\r# InjectedUpdated',
+        tags: ['alpha\nbeta'],
+        goal: 'Goal\nLine2',
+        connections: [
+          {
+            id: 'c1',
+            from: { instanceId: 'mother-32-1', jackId: 'vca-out' },
+            to: { instanceId: 'xoh-1', jackId: 'cha-l' },
+            note: 'Note | with\nnewline',
+          },
+          {
+            id: 'c2',
+            from: { instanceId: 'mod-1', jackId: 'vca-out' },
+            to: { instanceId: 'mod_1', jackId: 'cha-r' },
+          },
+        ],
+      },
+      rackCopy,
+      modulesMap,
+    );
+
+    const mermaid = exportPatchToMermaid(patchWithCollision, rackCopy, modulesMap);
+    expect(mermaid).toContain('mother_32_1["Mother \'1\' / \'tick\' tag Line1 Line2"]');
+    expect(mermaid).toContain('vca-out → cha-l');
+    expect(mermaid).not.toContain('vca-out - cha-l');
+    expect(mermaid).toContain('mod_1["Dash Mod"]');
+    expect(mermaid).toContain('mod_1_2["Underscore Mod"]');
+    expect(mermaid).not.toContain('Line1\nLine2');
+
+    const md = exportPatchToMarkdown(patchWithCollision, rackCopy, modulesMap);
+    expect(md).toContain('# Title SecondLine');
+    expect(md).toContain('- **Fecha de creación:** 2026-01-01 # InjectedCreated');
+    expect(md).toContain('- **Última actualización:** 2026-01-02 # InjectedUpdated');
+    expect(md).toContain('- **Etiquetas:** alpha beta');
+    expect(md).toContain('- **Objetivo:** Goal Line2');
+    expect(md).toContain('Mother "1" \\| `tick` <tag> Line1 Line2 (vca-out)');
+    expect(md).toContain('Note \\| with newline');
+  });
 });
