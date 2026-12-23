@@ -166,7 +166,7 @@ export class OfflinePatchDesigner implements DesignerProvider {
         });
       }
 
-      // Gates -> Mother-32 passive mults -> A-141-4 (or direct EG fallback) + A-166 OR
+      // Gates -> Mother-32 buffered mults -> A-141-4 (or direct EG fallback) + A-166 OR
       if (has('utune-1') && has('mother-32-1')) {
         connections.push({
           id: 'dv-g1-m',
@@ -568,7 +568,7 @@ export class OfflinePatchDesigner implements DesignerProvider {
       personalNotes,
       activeInstanceIds: request.activeInstanceIds,
       connections,
-      controlStates: controlStates.filter((control) => active.has(control.instanceId)),
+      controlStates,
     };
 
     return analyzePatch(doc, request.rack, request.modules);

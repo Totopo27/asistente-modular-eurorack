@@ -11,14 +11,14 @@
   "summary": "Múltiple pasivo compacto de 8 jacks divididos de fábrica en dos grupos independientes de 4 jacks interconectados (o 1 de 8 mediante puente de soldadura).",
   "roleInSystem": "Duplica señales digitales (Gates, Triggers, Clocks), modulaciones no críticas o audio sin consumir energía de la fuente.",
   "jacks": [
-    { "id": "grp1-1", "label": "Grupo 1 — Jack 1", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "audio"], "polarity": "passive", "group": "Grupo 1", "description": "Cualquier jack del Grupo 1 se conecta pasivamente en paralelo con los otros 3 del Grupo 1." },
-    { "id": "grp1-2", "label": "Grupo 1 — Jack 2", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "audio"], "polarity": "passive", "group": "Grupo 1", "description": "Jack paralelo del Grupo 1." },
-    { "id": "grp1-3", "label": "Grupo 1 — Jack 3", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "audio"], "polarity": "passive", "group": "Grupo 1", "description": "Jack paralelo del Grupo 1." },
-    { "id": "grp1-4", "label": "Grupo 1 — Jack 4", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "audio"], "polarity": "passive", "group": "Grupo 1", "description": "Jack paralelo del Grupo 1." },
-    { "id": "grp2-1", "label": "Grupo 2 — Jack 1", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "audio"], "polarity": "passive", "group": "Grupo 2", "description": "Jack paralelo del Grupo 2." },
-    { "id": "grp2-2", "label": "Grupo 2 — Jack 2", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "audio"], "polarity": "passive", "group": "Grupo 2", "description": "Jack paralelo del Grupo 2." },
-    { "id": "grp2-3", "label": "Grupo 2 — Jack 3", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "audio"], "polarity": "passive", "group": "Grupo 2", "description": "Jack paralelo del Grupo 2." },
-    { "id": "grp2-4", "label": "Grupo 2 — Jack 4", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "audio"], "polarity": "passive", "group": "Grupo 2", "description": "Jack paralelo del Grupo 2." }
+    { "id": "grp1-1", "label": "Grupo 1 — Jack 1", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "cv-pitch", "audio"], "polarity": "passive", "group": "Grupo 1", "description": "Cualquier jack del Grupo 1 se conecta pasivamente en paralelo con los otros 3 del Grupo 1." },
+    { "id": "grp1-2", "label": "Grupo 1 — Jack 2", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "cv-pitch", "audio"], "polarity": "passive", "group": "Grupo 1", "description": "Jack paralelo del Grupo 1." },
+    { "id": "grp1-3", "label": "Grupo 1 — Jack 3", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "cv-pitch", "audio"], "polarity": "passive", "group": "Grupo 1", "description": "Jack paralelo del Grupo 1." },
+    { "id": "grp1-4", "label": "Grupo 1 — Jack 4", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "cv-pitch", "audio"], "polarity": "passive", "group": "Grupo 1", "description": "Jack paralelo del Grupo 1." },
+    { "id": "grp2-1", "label": "Grupo 2 — Jack 1", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "cv-pitch", "audio"], "polarity": "passive", "group": "Grupo 2", "description": "Jack paralelo del Grupo 2." },
+    { "id": "grp2-2", "label": "Grupo 2 — Jack 2", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "cv-pitch", "audio"], "polarity": "passive", "group": "Grupo 2", "description": "Jack paralelo del Grupo 2." },
+    { "id": "grp2-3", "label": "Grupo 2 — Jack 3", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "cv-pitch", "audio"], "polarity": "passive", "group": "Grupo 2", "description": "Jack paralelo del Grupo 2." },
+    { "id": "grp2-4", "label": "Grupo 2 — Jack 4", "direction": "bidirectional", "signalTypes": ["gate", "trigger", "clock", "cv-mod", "cv-pitch", "audio"], "polarity": "passive", "group": "Grupo 2", "description": "Jack paralelo del Grupo 2." }
   ],
   "controls": [],
   "normalizations": [],

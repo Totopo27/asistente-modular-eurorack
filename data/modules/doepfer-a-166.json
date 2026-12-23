@@ -31,7 +31,9 @@
   "controls": [],
   "normalizations": [
     { "sourceJack": "u1-in1", "targetJack": "u1-in2", "brokenBy": "u1-in2", "note": "Si Input 2 está vacío copia Input 1." },
-    { "sourceJack": "u1-in2", "targetJack": "u1-in3", "brokenBy": "u1-in3", "note": "Si Input 3 está vacío copia Input 2 (útil para usar AND/OR con solo 2 señales)." }
+    { "sourceJack": "u1-in2", "targetJack": "u1-in3", "brokenBy": "u1-in3", "note": "Si Input 3 está vacío copia Input 2 (útil para usar AND/OR con solo 2 señales)." },
+    { "sourceJack": "u2-in1", "targetJack": "u2-in2", "brokenBy": "u2-in2", "note": "Si Input 2 está vacío copia Input 1." },
+    { "sourceJack": "u2-in2", "targetJack": "u2-in3", "brokenBy": "u2-in3", "note": "Si Input 3 está vacío copia Input 2 (útil para usar AND/OR con solo 2 señales)." }
   ],
   "practicalNotes": [
     "Al combinar solo 2 Gates en Input 1 e Input 2 (dejando Input 3 vacío), AND y OR funcionan tal cual esperas; ten en cuenta que en XOR (A XOR B XOR B = A) la 3.ª entrada repetida cancela la 2.ª.",

@@ -112,7 +112,10 @@ export function analyzePatch(
   const enriched = patch.connections.map((record, idx) => {
     const first = resolveEndpoint(record.from.instanceId, record.from.jackId, rackMap, modules);
     const second = resolveEndpoint(record.to.instanceId, record.to.jackId, rackMap, modules);
-    const reversed = first.jack?.direction === 'input' && second.jack?.direction === 'output';
+    const reversed =
+      (first.jack?.direction === 'input' &&
+        (second.jack?.direction === 'output' || second.jack?.direction === 'bidirectional')) ||
+      (first.jack?.direction === 'bidirectional' && second.jack?.direction === 'output');
     const from = reversed ? second : first;
     const to = reversed ? first : second;
     const conn = reversed ? { ...record, from: record.to, to: record.from } : record;
@@ -195,13 +198,17 @@ export function analyzePatch(
       }
 
       // Passive vs buffered multiple signal suitability check
-      const isPitchPrimarySource =
-        !conn.signalTypeOverride && from.jack.signalTypes[0] === 'cv-pitch';
+      const isGenericBufferedSplitterOutput =
+        (from.module?.id === 'doepfer-a-180-3' && from.jack.direction === 'output') ||
+        (from.module?.id === 'moog-mother-32' &&
+          (from.jack.id === 'mult-1' || from.jack.id === 'mult-2'));
       const isCriticalForPassiveMult =
-        inferredSignalType === 'cv-pitch' ||
-        isPitchPrimarySource ||
+        conn.signalTypeOverride === 'cv-pitch' ||
+        (!isGenericBufferedSplitterOutput && inferredSignalType === 'cv-pitch') ||
         from.jack.group === 'VCO' ||
+        from.jack.group === 'Oscillator' ||
         from.jack.id.startsWith('vco-') ||
+        from.jack.id.startsWith('osc-') ||
         (from.module?.id === 'make-noise-multiwave' && from.jack.signalTypes.includes('audio'));
       if (isPassiveMultTarget && from.jack.direction === 'output' && isCriticalForPassiveMult) {
         advisories.push({
