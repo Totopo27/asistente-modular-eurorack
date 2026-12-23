@@ -22,7 +22,13 @@ interface ModuleNodeData extends Record<string, unknown> {
   alias: string;
   manufacturer: string;
   stageLabel: string;
-  jacksInUse: Array<{ jackId: string; label: string; direction: 'input' | 'output' | 'bidirectional' }>;
+  jacksInUse: Array<{
+    jackId: string;
+    label: string;
+    direction: 'input' | 'output' | 'bidirectional';
+    hasIn: boolean;
+    hasOut: boolean;
+  }>;
   controls: Array<{ label: string; value: string }>;
 }
 
@@ -59,27 +65,27 @@ function ModuleCardNode({ data }: NodeProps<Node<ModuleNodeData>>) {
       <div className="p-2.5 space-y-1.5">
         {data.jacksInUse.map((j) => (
           <div
-            key={`${j.direction}-${j.jackId}`}
+            key={j.jackId}
             className="relative flex items-center justify-between rounded bg-slate-950/70 px-2 py-1 text-[11px]"
           >
-            {(j.direction === 'input' || j.direction === 'bidirectional') && (
+            {j.hasIn && (
               <Handle
                 type="target"
                 position={Position.Left}
                 id={`in-${j.jackId}`}
-                className="!w-2.5 !h-2.5 !bg-emerald-400 !border-slate-900"
+                className="!w-2.5 !h-2.5 !bg-emerald-400 !border-slate-600"
               />
             )}
             <span className="text-slate-200 truncate px-1">{j.label}</span>
             <span className="text-[9px] uppercase tracking-wider text-slate-500">
               {j.direction === 'output' ? 'OUT' : j.direction === 'input' ? 'IN' : 'I/O'}
             </span>
-            {(j.direction === 'output' || j.direction === 'bidirectional') && (
+            {j.hasOut && (
               <Handle
                 type="source"
                 position={Position.Right}
                 id={`out-${j.jackId}`}
-                className="!w-2.5 !h-2.5 !bg-amber-400 !border-slate-900"
+                className="!w-2.5 !h-2.5 !bg-amber-400 !border-slate-600"
               />
             )}
           </div>
@@ -119,7 +125,7 @@ export const PatchDiagram: React.FC<PatchDiagramProps> = ({
   modules,
   theme = 'dark',
 }) => {
-  const { nodes, edges } = useMemo(() => {
+  const { nodes, baseEdges } = useMemo(() => {
     const rackMap = new Map(rack.instances.map((i) => [i.instanceId, i]));
     const usedIds = new Set<string>();
     const instanceColumn = new Map<string, number>();
@@ -145,25 +151,29 @@ export const PatchDiagram: React.FC<PatchDiagramProps> = ({
       ids.forEach((instanceId, rowIdx) => {
         const inst = rackMap.get(instanceId);
         const mod = inst ? modules.get(inst.moduleId) : undefined;
-        const jackMap = new Map<string, { jackId: string; label: string; direction: 'input' | 'output' | 'bidirectional' }>();
+        const jackMap = new Map<string, ModuleNodeData['jacksInUse'][number]>();
+
+        const upsertJack = (jackId: string, usage: 'from' | 'to') => {
+          const j = mod?.jacks.find((x) => x.id === jackId);
+          const dir = j?.direction ?? (usage === 'from' ? 'output' : 'input');
+          const existing = jackMap.get(jackId);
+          if (existing) {
+            existing.hasIn = existing.hasIn || usage === 'to' || dir === 'input' || dir === 'bidirectional';
+            existing.hasOut = existing.hasOut || usage === 'from' || dir === 'output' || dir === 'bidirectional';
+            return;
+          }
+          jackMap.set(jackId, {
+            jackId,
+            label: j?.label ?? jackId,
+            direction: dir,
+            hasIn: usage === 'to' || dir === 'input' || dir === 'bidirectional',
+            hasOut: usage === 'from' || dir === 'output' || dir === 'bidirectional',
+          });
+        };
 
         for (const c of patch.verification.orderedConnections) {
-          if (c.from.instanceId === instanceId) {
-            const j = mod?.jacks.find((x) => x.id === c.from.jackId);
-            jackMap.set(`f-${c.from.jackId}`, {
-              jackId: c.from.jackId,
-              label: j?.label ?? c.from.jackId,
-              direction: j?.direction ?? 'output',
-            });
-          }
-          if (c.to.instanceId === instanceId) {
-            const j = mod?.jacks.find((x) => x.id === c.to.jackId);
-            jackMap.set(`t-${c.to.jackId}`, {
-              jackId: c.to.jackId,
-              label: j?.label ?? c.to.jackId,
-              direction: j?.direction ?? 'input',
-            });
-          }
+          if (c.from.instanceId === instanceId) upsertJack(c.from.jackId, 'from');
+          if (c.to.instanceId === instanceId) upsertJack(c.to.jackId, 'to');
         }
 
         const ctrlList = patch.controlStates
@@ -204,14 +214,29 @@ export const PatchDiagram: React.FC<PatchDiagramProps> = ({
           strokeWidth: c.inferredSignalType === 'audio' ? 2.6 : 1.8,
           strokeDasharray: st.dashed ? '6 4' : undefined,
         },
-        labelStyle: { fill: theme === 'light' ? '#0f172a' : '#e2e8f0', fontSize: 10, fontWeight: 500 },
-        labelBgStyle: { fill: theme === 'light' ? '#ffffff' : '#0f172a', fillOpacity: 0.9 },
         markerEnd: { type: MarkerType.ArrowClosed, color: st.color },
       };
     });
 
-    return { nodes: builtNodes, edges: builtEdges };
-  }, [patch, rack, modules, theme]);
+    return { nodes: builtNodes, baseEdges: builtEdges };
+  }, [patch, rack, modules]);
+
+  const edges = useMemo<Edge[]>(
+    () =>
+      baseEdges.map((edge) => ({
+        ...edge,
+        labelStyle: {
+          fill: theme === 'light' ? '#0f172a' : '#e2e8f0',
+          fontSize: 10,
+          fontWeight: 500,
+        },
+        labelBgStyle: {
+          fill: theme === 'light' ? '#ffffff' : '#0f172a',
+          fillOpacity: 0.9,
+        },
+      })),
+    [baseEdges, theme],
+  );
 
   if (nodes.length === 0) {
     return (
