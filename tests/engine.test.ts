@@ -378,6 +378,29 @@ describe('Eurorack Core Engine (TDD)', () => {
     ).toEqual(['vco-passive', 'pitch-passive']);
   });
 
+  it('emits LFO polarity and offset verification advisories for MultiMod, A-147-2, and Maths', () => {
+    const patch = new OfflinePatchDesigner().design({
+      presetId: 'duophonic-vibrato', rack, modules: modulesMap, activeInstanceIds: [],
+    });
+    const analyzed = analyzePatch(
+      {
+        ...patch,
+        connections: [
+          { id: 'mm', from: { instanceId: 'multimod-1', jackId: 'out-1' }, to: { instanceId: 'qpas-1', jackId: 'rad-l-cv' } },
+          { id: 'lfo', from: { instanceId: 'a-147-2-1', jackId: 'saw-out' }, to: { instanceId: 'mother-32-1', jackId: 'vcf-cutoff' } },
+          { id: 'mth', from: { instanceId: 'maths-1', jackId: 'ch1-unity' }, to: { instanceId: 'mother-32-2', jackId: 'vcf-cutoff' } },
+        ],
+      },
+      rack,
+      modulesMap,
+    );
+
+    const codes = analyzed.verification.advisories.map((a) => a.code);
+    expect(codes).toContain('LFO_POLARITY_CHECK_MULTIMOD');
+    expect(codes).toContain('LFO_POLARITY_CHECK_A147_2');
+    expect(codes).toContain('LFO_POLARITY_CHECK_MATHS');
+  });
+
   it('completes a partial QPAS stereo pair without duplicating the existing cable', () => {
     const base = new OfflinePatchDesigner().design({
       presetId: 'duophonic-vibrato', rack, modules: modulesMap, activeInstanceIds: ['qpas-1', 'xoh-1'],

@@ -14,15 +14,15 @@ Aplicación local para consultar módulos, diseñar y verificar patches (sin imp
 
 ## Estructura de tus datos
 
-- `data/modules/`: una ficha `.json` por cada modelo de módulo (editable directamente desde la pestaña **Biblioteca** si necesitas corregir voltajes o notas).
-- `data/rack.json`: configuración de tus 22 instancias físicas (alias, orden y estado activo/inactivo).
+- `data/modules/`: una ficha `.json` por cada modelo de módulo (20 modelos incluidos con **Make Noise 0-Coast**, editables directamente desde **Biblioteca**).
+- `data/rack.json`: configuración de tus 23 instancias físicas (alias, orden y estado activo/inactivo).
 - `data/patches/`: fuente estructurada `.json` de los patches guardados (desde donde el Cuaderno los carga) y su exportación legible a `.md` con diagrama Mermaid.
 
 ## Funcionalidades destacadas
 
 - **Tema claro / oscuro:** botón en la cabecera superior para alternar entre modo oscuro y tema claro de alto contraste.
 - **Guardar o duplicar sin sobrescribir:** dentro del Taller de Patches puedes actualizar el patch abierto (**Actualizar y Verificar**) o crear un archivo independiente con **Guardar como copia**.
-- **Verificación pasivo vs. buferizado:** el analizador distingue los múltiples pasivos (`Doepfer A-180-2`) de los múltiples buferizados del rack (`Doepfer A-180-3` y `[MULT, MULT 1, MULT 2]` de los `Moog Mother-32`), advirtiendo cuando se envían señales sensibles de VCO o `1V/Oct` a un múltiple pasivo.
+- **Verificación pasivo vs. buferizado y polaridad LFO:** el analizador distingue los múltiples pasivos (`Doepfer A-180-2`) de los múltiples buferizados (`Doepfer A-180-3` y `[MULT, MULT 1, MULT 2]` de los `Moog Mother-32`), y recuerda comprobar polaridad/offset y salidas `Unity` vs. `Variable` al usar LFOs (`MultiMod`, `A-147-2`, `Maths`, etc.).
 - **Manual completo:** consulta [GUIA_DE_USUARIO.md](./GUIA_DE_USUARIO.md).
 
 ## Comandos útiles

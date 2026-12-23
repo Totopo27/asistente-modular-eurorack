@@ -28,8 +28,8 @@ La barra superior divide el programa en cuatro secciones:
 | Sección | Para qué sirve | Cuándo usarla |
 | :--- | :--- | :--- |
 | **Taller de Patches** | Registrar cables y perillas, ver diagramas, verificar rutas, diseñar y adaptar patches | Cada vez que armes o pruebes un patch nuevo |
-| **Biblioteca (19)** | Consultar entradas, salidas, controles y normalizaciones de cada módulo; corregir fichas o agregar módulos | Al tener dudas sobre un jack/perilla o incorporar un módulo nuevo |
-| **Mi Rack** | Activar/desactivar los 22 módulos físicos de tu sistema, cambiar alias, reordenar o añadir unidades | Cuando quieras trabajar solo con un subconjunto de módulos |
+| **Biblioteca (20)** | Consultar entradas, salidas, controles y normalizaciones de cada módulo (incluyendo **Make Noise 0-Coast**); corregir fichas o agregar módulos | Al tener dudas sobre un jack/perilla o incorporar un módulo nuevo |
+| **Mi Rack** | Activar/desactivar las 23 instancias físicas de tu sistema, cambiar alias, reordenar o añadir unidades | Cuando quieras trabajar solo con un subconjunto de módulos |
 | **Cuaderno** | Buscar patches guardados, filtrar por etiquetas, reabrirlos en el taller y exportar `.md` | Para retomar investigaciones o preparar documentación |
 
 ---
@@ -83,6 +83,7 @@ Cuando guardas o diseñas un patch, el motor organiza los pasos lógicos y redac
 | **Mismo jack conectado a sí mismo** | Posible error de captura o retroalimentación directa sobre un único jack. |
 | **Múltiples salidas en un mismo múltiple pasivo / entrada buferizada** | Dos o más salidas entrando a un mismo grupo del múltiple pasivo (`A-180-2`) o a una misma entrada de múltiple buferizado (`A-180-3`, `MULT` de Mother-32) no mezclan señales de forma segura; para mezclar usa un sumador o mezclador (`A-185-2`, `A-135-2` o `Maths`). |
 | **Señal de VCO o Pitch 1V/Oct en un múltiple pasivo** | El múltiple pasivo (`A-180-2`) sirve para Gates, Triggers o Clocks, pero causa caída de tensión en pitch `1V/Oct` o salidas de VCO. Para esas señales usa un **múltiple buferizado** del rack: `Doepfer A-180-3` o el bloque `[MULT, MULT 1, MULT 2]` de los `Moog Mother-32`. |
+| **Verificar polaridad/offset de LFOs (`MultiMod`, `A-147-2`, `Maths`)** | Recuerda comprobar si el LFO es bipolar o unipolar: en `MultiMod` (Appendix C, firmware ≥ 0.7.1) cambia entre `0–10V` (verde), `±5V` (púrpura) y `0–5V` (azul) manteniendo `RESET` + pulsando `SHAPE`; en `A-147-2`, todas las ondas son bipolares (`±4V`) excepto `Sawtooth` (`0 a +8V`); en `Maths`, distingue si sales por `Unity` (`0–8V` en `Cycle`, fuera del atenuvertidor y del bus `SUM/OR`) o `Variable Outputs` (`±10V`, sujetas a atenuvertidor/offset). |
 | **Señal bipolar entrando a destino unipolar positivo** | Un LFO/modulación ±5V entra a una entrada que espera `0..+5V` o `+8V`; la parte negativa podría quedar recortada salvo que agregues offset positivo. |
 | **Verifica el nivel de Gate hacia Delay Reset del A-147-2** | Asegura que el Gate tenga voltaje suficiente para disparar el retardo del LFO. |
 | **Mother-32: VCA MODE está en ON mientras usas VCA CV** | Si `VCA MODE` queda en `ON`, el sonido permanece abierto de forma continua aunque envíes una envolvente al jack `VCA CV`; cámbialo a `EG` si buscas notas con inicio y final. |
@@ -106,7 +107,7 @@ Aquí puedes partir de un diseño completo o transformar el patch actual:
 
 ## 2. Mi Rack
 
-El sistema parte con tus **22 instancias físicas** configuradas en `data/rack.json` (incluyendo cada Mother-32 y QXG por separado). Desde esta vista puedes:
+El sistema parte con tus **23 instancias físicas** configuradas en `data/rack.json` (incluyendo cada Mother-32, QXG y el **Make Noise 0-Coast**). Desde esta vista puedes:
 
 - **Activar o desactivar módulos:** usa el botón **Activo / Inactivo** de cada tarjeta. Tanto el diseñador offline como el selector de cables respetarán qué módulos están encendidos en ese proyecto.
 - **Reordenar módulos:** usa las flechas **Subir / Bajar** para organizar las tarjetas como en tu rack real.
@@ -117,7 +118,7 @@ El sistema parte con tus **22 instancias físicas** configuradas en `data/rack.j
 
 ## 3. Biblioteca de Módulos
 
-Contiene **19 fichas técnicas independientes** (una por modelo en `data/modules/`).
+Contiene **20 fichas técnicas independientes** (una por modelo en `data/modules/`).
 
 - **Consultar y aprender:** busca por nombre o filtra por fabricante para ver la descripción general, rol en el sistema, jacks (etiquetados como **Entrada**, **Salida** o **Pasivo I/O** con su tipo de señal y polaridad), controles, normalizaciones internas y notas prácticas.
 - **Corregir una ficha:** si descubres un error de voltaje, polaridad o comportamiento en algún módulo, abre su ficha y edítala para guardar una nueva revisión (el contador `revision` sube automáticamente).

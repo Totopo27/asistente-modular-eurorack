@@ -70,7 +70,7 @@ describe('Local File Persistence Storage (TDD)', () => {
       const modRes = await fetch(`${baseUrl}/api/modules`);
       expect(modRes.status).toBe(200);
       const modJson = (await modRes.json()) as { modules: any[] };
-      expect(modJson.modules.length).toBe(19);
+      expect(modJson.modules.length).toBe(20);
 
       const designRes = await fetch(`${baseUrl}/api/design`, {
         method: 'POST',

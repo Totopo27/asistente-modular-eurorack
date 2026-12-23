@@ -161,6 +161,14 @@
       "alias": "Doepfer A-135-2 (Quad VCA/Mixer)",
       "active": true,
       "order": 22
+    },
+    {
+      "instanceId": "0-coast-1",
+      "moduleId": "make-noise-0-coast",
+      "alias": "Make Noise 0-Coast",
+      "active": true,
+      "order": 23,
+      "roleNote": "Sintetizador semimodular East/West Coast (Control, Slope, Contour, Balance, Dynamics)"
     }
   ]
 }

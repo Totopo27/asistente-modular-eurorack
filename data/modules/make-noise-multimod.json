@@ -5,8 +5,8 @@
   "manufacturer": "Make Noise",
   "category": "N.U.S.S. / Modulation / Clocked Poly-Mult",
   "hp": 10,
-  "revision": 1,
-  "lastReviewed": "2026-12-14",
+  "revision": 2,
+  "lastReviewed": "2026-12-23",
   "sources": ["multimod-manual.pdf"],
   "summary": "Multiplicador de modulación DSP de 8 canales que toma una señal de control (o genera un LFO interno) y produce 8 copias ponderadas con desfase de fase, multiplicación/división de velocidad y formas de lectura.",
   "roleInSystem": "Genera un enjambre de modulaciones relacionadas entre sí para controlar múltiples filtros, osciladores o VCAs con una sola perilla de Spread o Phase.",
@@ -41,6 +41,7 @@
   "normalizations": [],
   "practicalNotes": [
     "Con Spread en 12:00 (1x) y Phase en Full CCW, MultiMod entrega 8 copias idénticas de Signal IN.",
+    "En firmware >= 0.7.1 (Manual Appendix C), cuando Signal IN está vacío puedes cambiar la polaridad y el rango del LFO interno manteniendo RESET + pulsando SHAPE: Verde (0–10V unipolar), Púrpura (±5V bipolar) o Azul (0–5V unipolar).",
     "Al ser un módulo basado en grabación/lectura DSP, no se recomienda para multiplicar señales de Pitch 1V/Oct de alta precisión; para Pitch usa un múltiple analógico bufferizado como el A-180-3."
   ]
 }
