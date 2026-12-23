@@ -6,13 +6,13 @@ El **Asistente Modular Eurorack** es una aplicación local para consultar tus m�
 
 ## Ruta rápida: empieza en 4 pasos
 
-1. **Inicia la aplicación:** abre una terminal en la carpeta del proyecto (`eurorack`) y ejecuta:
+1. **Inicia la aplicación:** abre una terminal en la carpeta del proyecto (`asistente-modular-eurorack`) y ejecuta:
    ```bash
    npm run dev
    ```
    *(Solo la primera vez en una computadora nueva, ejecuta antes `npm ci` para instalar las dependencias.)*
 2. **Abre el navegador:** entra a `http://localhost:5173/` (o a la dirección `[UI] Local:` que aparezca en tu terminal).
-3. **Crea o carga un patch:** en **Taller de Patches**, elige un patch existente o entra a la subpestaña **4. Diseñar / Adaptar Patch** para generar una base con tus módulos activos.
+3. **Crea o carga un patch:** para retomar un patch existente, ábrelo desde **Cuaderno** (*Editar / Adaptar*); para partir de una receta nueva, ve a **Taller de Patches → 4. Diseñar / Adaptar Patch** con tus módulos activos.
 4. **Verifica y guarda:** haz clic en **Guardar y Verificar** en la cabecera del patch (o **Guardar como copia** si partiste de uno ya guardado y no quieres sobrescribirlo). Se generará la explicación didáctica, el diagrama visual y los archivos `.json` y `.md` en `data/patches/`.
 
 > **Accesibilidad visual:** en la esquina superior derecha tienes el botón **Tema claro / Tema oscuro** para alternar en cualquier momento a una paleta clara de alto contraste (tu preferencia queda guardada en el navegador).
@@ -120,7 +120,7 @@ El sistema parte con tus **23 instancias físicas** configuradas en `data/rack.j
 
 Contiene **20 fichas técnicas independientes** (una por modelo en `data/modules/`).
 
-- **Consultar y aprender:** busca por nombre o filtra por fabricante para ver la descripción general, rol en el sistema, jacks (etiquetados como **Entrada**, **Salida** o **Pasivo I/O** con su tipo de señal y polaridad), controles, normalizaciones internas y notas prácticas.
+- **Consultar y aprender:** busca por nombre o filtra por fabricante para ver la descripción general, rol en el sistema, jacks (etiquetados como **Entrada**, **Salida** o **Pasivo I/O** con su rango de voltaje y polaridad), controles, normalizaciones internas y notas prácticas.
 - **Corregir una ficha:** si descubres un error de voltaje, polaridad o comportamiento en algún módulo, abre su ficha y edítala para guardar una nueva revisión (el contador `revision` sube automáticamente).
 - **Agregar un módulo nuevo:** pulsa **+ Nuevo** junto al buscador, define un ID único sin espacios, sus jacks y controles, y guárdalo; quedará disponible de inmediato en `data/modules/` y en **Mi Rack**.
 

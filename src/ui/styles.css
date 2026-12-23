@@ -84,6 +84,14 @@ html[data-theme="light"] textarea {
   border-color: #94a3b8 !important;
 }
 
+html[data-theme="light"] input:focus,
+html[data-theme="light"] select:focus,
+html[data-theme="light"] textarea:focus {
+  border-color: #0284c7 !important;
+  outline: 2px solid rgba(2, 132, 199, 0.25);
+  outline-offset: 1px;
+}
+
 html[data-theme="light"] input::placeholder,
 html[data-theme="light"] textarea::placeholder {
   color: #64748b !important;
@@ -91,6 +99,7 @@ html[data-theme="light"] textarea::placeholder {
 
 html[data-theme="light"] .bg-sky-950\/50,
 html[data-theme="light"] .bg-sky-950\/30,
+html[data-theme="light"] .bg-sky-950\/20,
 html[data-theme="light"] .bg-sky-500\/20 {
   background-color: #e0f2fe !important;
 }
@@ -109,6 +118,10 @@ html[data-theme="light"] .bg-rose-950\/30 {
   background-color: #ffe4e6 !important;
 }
 
+html[data-theme="light"] .hover\:bg-rose-900\/50:hover {
+  background-color: #fecdd3 !important;
+}
+
 html[data-theme="light"] .text-sky-100,
 html[data-theme="light"] .text-sky-200,
 html[data-theme="light"] .text-sky-300,
@@ -118,8 +131,14 @@ html[data-theme="light"] .text-sky-400 {
 
 html[data-theme="light"] .text-amber-100,
 html[data-theme="light"] .text-amber-300,
+html[data-theme="light"] .text-amber-300\/90,
 html[data-theme="light"] .text-amber-400 {
   color: #92400e !important;
+}
+
+html[data-theme="light"] .text-slate-400.hover\:text-slate-200:hover,
+html[data-theme="light"] .text-slate-400.hover\:text-white:hover {
+  color: #0f172a !important;
 }
 
 html[data-theme="light"] .text-emerald-300,
