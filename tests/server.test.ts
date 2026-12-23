@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -83,6 +84,134 @@ describe('Local File Persistence Storage (TDD)', () => {
       expect(designRes.status).toBe(200);
       const designJson = (await designRes.json()) as { patch: any };
       expect(designJson.patch.verification.orderedConnections.length).toBeGreaterThan(5);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+
+  it('rejects non-loopback Origin and Host headers and restricts CORS to loopback origins', async () => {
+    const server = createApiServer(tmpDataDir);
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+    const addr = server.address() as { port: number };
+    const baseUrl = `http://127.0.0.1:${addr.port}`;
+
+    try {
+      const evilOriginRes = await fetch(`${baseUrl}/api/health`, {
+        headers: { Origin: 'https://evil.example' },
+      });
+      expect(evilOriginRes.status).toBe(403);
+      expect(evilOriginRes.headers.get('access-control-allow-origin')).toBeNull();
+
+      const evilPreflightRes = await fetch(`${baseUrl}/api/modules`, {
+        method: 'OPTIONS',
+        headers: { Origin: 'https://evil.example' },
+      });
+      expect(evilPreflightRes.status).toBe(403);
+
+      const localOriginRes = await fetch(`${baseUrl}/api/health`, {
+        headers: { Origin: 'http://localhost:5173' },
+      });
+      expect(localOriginRes.status).toBe(200);
+      expect(localOriginRes.headers.get('access-control-allow-origin')).toBe('http://localhost:5173');
+      expect(localOriginRes.headers.get('vary')).toBe('Origin');
+
+      const localPreflightRes = await fetch(`${baseUrl}/api/modules`, {
+        method: 'OPTIONS',
+        headers: { Origin: 'http://localhost:5173' },
+      });
+      expect(localPreflightRes.status).toBe(204);
+      expect(localPreflightRes.headers.get('access-control-allow-origin')).toBe('http://localhost:5173');
+      expect(localPreflightRes.headers.get('vary')).toBe('Origin');
+
+      const noOriginRes = await fetch(`${baseUrl}/api/health`);
+      expect(noOriginRes.status).toBe(200);
+      expect(noOriginRes.headers.get('access-control-allow-origin')).toBeNull();
+
+      const evilHostStatus = await new Promise<number>((resolve, reject) => {
+        const req = http.request(
+          {
+            hostname: '127.0.0.1',
+            port: addr.port,
+            path: '/api/health',
+            method: 'GET',
+            headers: { Host: 'evil.example' },
+          },
+          (res) => {
+            res.resume();
+            res.on('end', () => resolve(res.statusCode ?? 0));
+          },
+        );
+        req.on('error', reject);
+        req.end();
+      });
+      expect(evilHostStatus).toBe(403);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+
+  it('enforces body size limit, validates JSON payloads, and hides internal error details', async () => {
+    const server = createApiServer(tmpDataDir);
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+    const addr = server.address() as { port: number };
+    const baseUrl = `http://127.0.0.1:${addr.port}`;
+
+    try {
+      const oversized = JSON.stringify({ title: 'x'.repeat(1_048_600) });
+      const tooLargeRes = await fetch(`${baseUrl}/api/analyze`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: oversized,
+      });
+      expect(tooLargeRes.status).toBe(413);
+
+      const badJsonRes = await fetch(`${baseUrl}/api/analyze`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{not-valid-json',
+      });
+      expect(badJsonRes.status).toBe(400);
+
+      const arrayJsonRes = await fetch(`${baseUrl}/api/analyze`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '[]',
+      });
+      expect(arrayJsonRes.status).toBe(400);
+
+      const badPresetRes = await fetch(`${baseUrl}/api/design`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ presetId: 'unknown-preset', activeInstanceIds: [] }),
+      });
+      expect(badPresetRes.status).toBe(400);
+
+      const badAdaptRes = await fetch(`${baseUrl}/api/adapt`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ patch: {}, action: 'unknown-action' }),
+      });
+      expect(badAdaptRes.status).toBe(400);
+
+      const badAnalyzeRes = await fetch(`${baseUrl}/api/analyze`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Missing required fields' }),
+      });
+      expect(badAnalyzeRes.status).toBe(400);
+
+      const badExportRes = await fetch(`${baseUrl}/api/export`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Missing required fields' }),
+      });
+      expect(badExportRes.status).toBe(400);
+
+      fs.writeFileSync(path.join(tmpDataDir, 'rack.json'), '{corrupted', 'utf-8');
+      const internalErrRes = await fetch(`${baseUrl}/api/rack`);
+      expect(internalErrRes.status).toBe(500);
+      const internalErrBody = (await internalErrRes.json()) as { error: string };
+      expect(internalErrBody.error).not.toContain(tmpDataDir);
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
