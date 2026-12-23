@@ -1,6 +1,33 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, Edit3, Plus, Save, Search, X } from 'lucide-react';
-import type { ControlSpec, JackSpec, ModuleSpec } from '../../core/types';
+import { BookOpen, Edit3, Plus, Save, Search, Trash2, X } from 'lucide-react';
+import type { ControlSpec, JackSpec, ModuleSpec, Polarity, SignalType } from '../../core/types';
+
+const SIGNAL_TYPE_OPTIONS: SignalType[] = [
+  'audio',
+  'cv-pitch',
+  'cv-mod',
+  'gate',
+  'trigger',
+  'clock',
+  'midi',
+  'utility',
+];
+
+const POLARITY_OPTIONS: Array<{ value: Polarity; label: string }> = [
+  { value: 'unipolar-positive', label: 'Unipolar +' },
+  { value: 'unipolar-negative', label: 'Unipolar -' },
+  { value: 'bipolar', label: 'Bipolar' },
+  { value: 'digital', label: 'Digital' },
+  { value: 'audio', label: 'Audio' },
+  { value: 'passive', label: 'Pasivo' },
+];
+
+function nextUniqueId(prefix: string, existingIds: string[]): string {
+  const taken = new Set(existingIds);
+  let n = existingIds.length + 1;
+  while (taken.has(`${prefix}-${n}`)) n++;
+  return `${prefix}-${n}`;
+}
 
 interface ModuleLibraryViewProps {
   modules: ModuleSpec[];
@@ -23,7 +50,9 @@ export const ModuleLibraryView: React.FC<ModuleLibraryViewProps> = ({
   const [manufacturerFilter, setManufacturerFilter] = useState('ALL');
   const [selectedId, setSelectedId] = useState<string>(modules[0]?.id ?? '');
   const [editing, setEditing] = useState<ModuleSpec | null>(null);
+  const [notesText, setNotesText] = useState('');
   const [isCreating, setIsCreating] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const manufacturers = useMemo(
@@ -50,6 +79,7 @@ export const ModuleLibraryView: React.FC<ModuleLibraryViewProps> = ({
 
   const startNewModule = () => {
     setIsCreating(true);
+    setNotesText('');
     setEditing({
       schemaVersion: 1,
       id: `custom-module-${Date.now()}`,
@@ -87,21 +117,31 @@ export const ModuleLibraryView: React.FC<ModuleLibraryViewProps> = ({
   };
 
   const handleSaveEdit = async () => {
-    if (!editing) return;
+    if (!editing || saving) return;
+    setSaving(true);
     setStatusMsg(null);
+    const prepared: ModuleSpec = {
+      ...editing,
+      practicalNotes: notesText
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean),
+    };
     try {
       if (isCreating) {
-        await onCreateModule(editing);
-        setSelectedId(editing.id);
-        setStatusMsg(`Módulo "${editing.name}" creado y guardado en data/modules/.`);
+        await onCreateModule(prepared);
+        setSelectedId(prepared.id);
+        setStatusMsg(`Módulo "${prepared.name}" creado y guardado en data/modules/.`);
       } else {
-        await onSaveModule({ ...editing, revision: editing.revision + 1 });
-        setStatusMsg(`Ficha de "${editing.name}" actualizada (revisión ${editing.revision + 1}).`);
+        await onSaveModule({ ...prepared, revision: prepared.revision + 1 });
+        setStatusMsg(`Ficha de "${prepared.name}" actualizada (revisión ${prepared.revision + 1}).`);
       }
       setEditing(null);
       setIsCreating(false);
     } catch (err: any) {
       setStatusMsg(`Error: ${err.message}`);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -266,7 +306,7 @@ export const ModuleLibraryView: React.FC<ModuleLibraryViewProps> = ({
                       jacks: [
                         ...editing.jacks,
                         {
-                          id: `jack-${editing.jacks.length + 1}`,
+                          id: nextUniqueId('jack', editing.jacks.map((j) => j.id)),
                           label: 'Nuevo Jack',
                           direction: 'input',
                           signalTypes: ['cv-mod'],
@@ -280,52 +320,114 @@ export const ModuleLibraryView: React.FC<ModuleLibraryViewProps> = ({
                   + Añadir jack
                 </button>
               </div>
-              <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+              <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                 {editing.jacks.map((jack, idx) => (
-                  <div key={idx} className="grid grid-cols-1 md:grid-cols-4 gap-2 bg-slate-950 p-2 rounded-lg border border-slate-800 text-xs">
-                    <input
-                      value={jack.label}
-                      onChange={(e) => {
-                        const next = [...editing.jacks];
-                        next[idx] = { ...jack, label: e.target.value };
-                        setEditing({ ...editing, jacks: next });
-                      }}
-                      placeholder="Nombre"
-                      className="rounded bg-slate-900 border border-slate-700 px-2 py-1"
-                    />
-                    <select
-                      value={jack.direction}
-                      onChange={(e) => {
-                        const next = [...editing.jacks];
-                        next[idx] = { ...jack, direction: e.target.value as JackSpec['direction'] };
-                        setEditing({ ...editing, jacks: next });
-                      }}
-                      className="rounded bg-slate-900 border border-slate-700 px-2 py-1"
-                    >
-                      <option value="input">Entrada</option>
-                      <option value="output">Salida</option>
-                      <option value="bidirectional">Pasivo I/O</option>
-                    </select>
-                    <input
-                      value={jack.voltageRange ?? ''}
-                      onChange={(e) => {
-                        const next = [...editing.jacks];
-                        next[idx] = { ...jack, voltageRange: e.target.value || undefined };
-                        setEditing({ ...editing, jacks: next });
-                      }}
-                      placeholder="Rango (ej. 0 a +5V)"
-                      className="rounded bg-slate-900 border border-slate-700 px-2 py-1"
-                    />
-                    <input
-                      value={jack.description}
-                      onChange={(e) => {
-                        const next = [...editing.jacks];
-                        next[idx] = { ...jack, description: e.target.value };
-                        setEditing({ ...editing, jacks: next });
-                      }}
-                      placeholder="Explicación"
-                      className="rounded bg-slate-900 border border-slate-700 px-2 py-1"
-                    />
+                  <div key={jack.id} className="space-y-2 bg-slate-950 p-2 rounded-lg border border-slate-800 text-xs">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
+                      <input
+                        value={jack.label}
+                        onChange={(e) => {
+                          const next = [...editing.jacks];
+                          next[idx] = { ...jack, label: e.target.value };
+                          setEditing({ ...editing, jacks: next });
+                        }}
+                        placeholder="Nombre"
+                        className="md:col-span-3 rounded bg-slate-900 border border-slate-700 px-2 py-1"
+                      />
+                      <select
+                        value={jack.direction}
+                        onChange={(e) => {
+                          const next = [...editing.jacks];
+                          next[idx] = { ...jack, direction: e.target.value as JackSpec['direction'] };
+                          setEditing({ ...editing, jacks: next });
+                        }}
+                        className="md:col-span-2 rounded bg-slate-900 border border-slate-700 px-2 py-1"
+                      >
+                        <option value="input">Entrada</option>
+                        <option value="output">Salida</option>
+                        <option value="bidirectional">Pasivo I/O</option>
+                      </select>
+                      <select
+                        value={jack.polarity ?? ''}
+                        onChange={(e) => {
+                          const next = [...editing.jacks];
+                          next[idx] = {
+                            ...jack,
+                            polarity: (e.target.value || undefined) as Polarity | undefined,
+                          };
+                          setEditing({ ...editing, jacks: next });
+                        }}
+                        className="md:col-span-2 rounded bg-slate-900 border border-slate-700 px-2 py-1"
+                      >
+                        <option value="">Sin polaridad</option>
+                        {POLARITY_OPTIONS.map((p) => (
+                          <option key={p.value} value={p.value}>
+                            {p.label}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        value={jack.voltageRange ?? ''}
+                        onChange={(e) => {
+                          const next = [...editing.jacks];
+                          next[idx] = { ...jack, voltageRange: e.target.value || undefined };
+                          setEditing({ ...editing, jacks: next });
+                        }}
+                        placeholder="Rango (ej. 0 a +5V)"
+                        className="md:col-span-2 rounded bg-slate-900 border border-slate-700 px-2 py-1"
+                      />
+                      <input
+                        value={jack.description}
+                        onChange={(e) => {
+                          const next = [...editing.jacks];
+                          next[idx] = { ...jack, description: e.target.value };
+                          setEditing({ ...editing, jacks: next });
+                        }}
+                        placeholder="Explicación"
+                        className="md:col-span-2 rounded bg-slate-900 border border-slate-700 px-2 py-1"
+                      />
+                      <button
+                        type="button"
+                        disabled={editing.jacks.length <= 1}
+                        title="Eliminar jack"
+                        onClick={() =>
+                          setEditing({
+                            ...editing,
+                            jacks: editing.jacks.filter((_, jIdx) => jIdx !== idx),
+                          })
+                        }
+                        className="md:col-span-1 inline-flex justify-center p-1 text-slate-500 hover:text-rose-400 disabled:opacity-30 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {SIGNAL_TYPE_OPTIONS.map((st) => {
+                        const selected = jack.signalTypes.includes(st);
+                        return (
+                          <button
+                            key={st}
+                            type="button"
+                            onClick={() => {
+                              if (selected && jack.signalTypes.length <= 1) return;
+                              const nextTypes = selected
+                                ? jack.signalTypes.filter((t) => t !== st)
+                                : [...jack.signalTypes, st];
+                              const next = [...editing.jacks];
+                              next[idx] = { ...jack, signalTypes: nextTypes };
+                              setEditing({ ...editing, jacks: next });
+                            }}
+                            className={`px-2 py-0.5 rounded-full border text-[10px] cursor-pointer ${
+                              selected
+                                ? 'bg-sky-500/20 border-sky-500 text-sky-300'
+                                : 'bg-slate-900 border-slate-700 text-slate-400'
+                            }`}
+                          >
+                            {st}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -342,7 +444,7 @@ export const ModuleLibraryView: React.FC<ModuleLibraryViewProps> = ({
                       controls: [
                         ...editing.controls,
                         {
-                          id: `ctrl-${editing.controls.length + 1}`,
+                          id: nextUniqueId('ctrl', editing.controls.map((c) => c.id)),
                           label: 'Nuevo Control',
                           type: 'knob',
                           description: 'Función del control.',
@@ -357,7 +459,7 @@ export const ModuleLibraryView: React.FC<ModuleLibraryViewProps> = ({
               </div>
               <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                 {editing.controls.map((ctrl, idx) => (
-                  <div key={idx} className="grid grid-cols-1 md:grid-cols-3 gap-2 bg-slate-950 p-2 rounded-lg border border-slate-800 text-xs">
+                  <div key={ctrl.id} className="grid grid-cols-1 md:grid-cols-10 gap-2 items-center bg-slate-950 p-2 rounded-lg border border-slate-800 text-xs">
                     <input
                       value={ctrl.label}
                       onChange={(e) => {
@@ -366,7 +468,7 @@ export const ModuleLibraryView: React.FC<ModuleLibraryViewProps> = ({
                         setEditing({ ...editing, controls: next });
                       }}
                       placeholder="Nombre"
-                      className="rounded bg-slate-900 border border-slate-700 px-2 py-1"
+                      className="md:col-span-3 rounded bg-slate-900 border border-slate-700 px-2 py-1"
                     />
                     <input
                       value={ctrl.range ?? ''}
@@ -376,7 +478,7 @@ export const ModuleLibraryView: React.FC<ModuleLibraryViewProps> = ({
                         setEditing({ ...editing, controls: next });
                       }}
                       placeholder="Rango"
-                      className="rounded bg-slate-900 border border-slate-700 px-2 py-1"
+                      className="md:col-span-2 rounded bg-slate-900 border border-slate-700 px-2 py-1"
                     />
                     <input
                       value={ctrl.description}
@@ -386,8 +488,21 @@ export const ModuleLibraryView: React.FC<ModuleLibraryViewProps> = ({
                         setEditing({ ...editing, controls: next });
                       }}
                       placeholder="Explicación"
-                      className="rounded bg-slate-900 border border-slate-700 px-2 py-1"
+                      className="md:col-span-4 rounded bg-slate-900 border border-slate-700 px-2 py-1"
                     />
+                    <button
+                      type="button"
+                      title="Eliminar control"
+                      onClick={() =>
+                        setEditing({
+                          ...editing,
+                          controls: editing.controls.filter((_, cIdx) => cIdx !== idx),
+                        })
+                      }
+                      className="md:col-span-1 inline-flex justify-center p-1 text-slate-500 hover:text-rose-400 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 ))}
               </div>
@@ -397,13 +512,8 @@ export const ModuleLibraryView: React.FC<ModuleLibraryViewProps> = ({
               <span className="text-xs text-slate-400">Notas prácticas (una por línea)</span>
               <textarea
                 rows={3}
-                value={editing.practicalNotes.join('\n')}
-                onChange={(e) =>
-                  setEditing({
-                    ...editing,
-                    practicalNotes: e.target.value.split('\n').filter((l) => l.trim().length > 0),
-                  })
-                }
+                value={notesText}
+                onChange={(e) => setNotesText(e.target.value)}
                 className="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-xs"
               />
             </label>
@@ -420,7 +530,8 @@ export const ModuleLibraryView: React.FC<ModuleLibraryViewProps> = ({
               </button>
               <button
                 onClick={handleSaveEdit}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-medium text-white cursor-pointer"
+                disabled={saving}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 px-4 py-2 text-xs font-medium text-white cursor-pointer"
               >
                 <Save className="w-4 h-4" /> Guardar corrección
               </button>
@@ -447,6 +558,7 @@ export const ModuleLibraryView: React.FC<ModuleLibraryViewProps> = ({
               <button
                 onClick={() => {
                   setIsCreating(false);
+                  setNotesText(activeModule.practicalNotes.join('\n'));
                   setEditing(structuredClone(activeModule));
                 }}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs text-slate-200 cursor-pointer"
