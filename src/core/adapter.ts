@@ -122,23 +122,35 @@ export function adaptPatch(patch: PatchDocument, req: AdaptationRequest): Adapta
     else if (addedOutputs.length === 1) notes.push(addedOutputs[0]);
 
     if (multimod && activeSet.has(multimod.instanceId)) {
-      rerouted.push(
-        {
-          id: `adapt-mm-radl-${Date.now()}`,
-          from: { instanceId: multimod.instanceId, jackId: 'out-1' },
-          to: { instanceId: qpas.instanceId, jackId: 'rad-l-cv' },
-        },
-        {
-          id: `adapt-mm-radr-${Date.now()}`,
-          from: { instanceId: multimod.instanceId, jackId: 'out-8' },
-          to: { instanceId: qpas.instanceId, jackId: 'rad-r-cv' },
-        },
-      );
-      notes.push('Añadida modulación estéreo de MultiMod sobre Radiate L/R en QPAS.');
+      const modPairs: Array<{ fromJack: string; toJack: string; suffix: string }> = [
+        { fromJack: 'out-1', toJack: 'rad-l-cv', suffix: 'radl' },
+        { fromJack: 'out-8', toJack: 'rad-r-cv', suffix: 'radr' },
+      ];
+      let addedMod = 0;
+      for (const pair of modPairs) {
+        const exists = rerouted.some(
+          (c) =>
+            c.from.instanceId === multimod.instanceId &&
+            c.to.instanceId === qpas.instanceId &&
+            c.to.jackId === pair.toJack,
+        );
+        if (exists) continue;
+        rerouted.push({
+          id: `adapt-mm-${pair.suffix}-${Date.now()}`,
+          from: { instanceId: multimod.instanceId, jackId: pair.fromJack },
+          to: { instanceId: qpas.instanceId, jackId: pair.toJack },
+        });
+        addedMod++;
+      }
+      if (addedMod > 0) {
+        notes.push('Añadida modulación estéreo de MultiMod sobre Radiate L/R en QPAS.');
+      }
     }
 
     clone.connections = rerouted;
-    clone.title = `${clone.title} (con QPAS)`;
+    if (!clone.title.includes('(con QPAS)')) {
+      clone.title = `${clone.title} (con QPAS)`;
+    }
   } else if (req.action === 'swap-a141-4-for-mother32-eg') {
     const a141 = pickInstance(req.rack, 'doepfer-a-141-4', 'a-141-4-1');
     const [voice1, voice2] = pickVoices(req.rack);
@@ -164,7 +176,9 @@ export function adaptPatch(patch: PatchDocument, req: AdaptationRequest): Adapta
           return { ...c, to: { instanceId: voice2.instanceId, jackId: 'gate-in' } };
         }
         return c;
-      });
+      })
+      .filter((c) => c.to.instanceId !== sourceId);
+    clone.controlStates = clone.controlStates.filter((cs) => cs.instanceId !== sourceId);
     notes.push('Se retiró el Doepfer A-141-4; ajusta Attack, Decay y Sustain idénticos en ambos Mother-32.');
   } else if (req.action === 'swap-vco-mod-for-1voct-sum') {
     const utune = pickInstance(req.rack, 'tubbutec-utune', 'utune-1');
@@ -208,38 +222,47 @@ export function adaptPatch(patch: PatchDocument, req: AdaptationRequest): Adapta
         ),
     );
 
-    filtered.push(
-      {
-        id: `adapt-v1-p-${Date.now()}`,
-        from: { instanceId: utune.instanceId, jackId: 'cv-out-1' },
-        to: { instanceId: a185.instanceId, jackId: 'in-2' },
-      },
-      {
-        id: `adapt-v1-vib-${Date.now()}`,
-        from: { instanceId: a1803.instanceId, jackId: 'out-1a' },
-        to: { instanceId: a185.instanceId, jackId: 'in-3' },
-      },
-      {
-        id: `adapt-v1-sum-${Date.now()}`,
-        from: { instanceId: a185.instanceId, jackId: 'out-pos-1' },
-        to: { instanceId: voice1.instanceId, jackId: 'vco-1v-oct' },
-      },
-      {
-        id: `adapt-v2-p-${Date.now()}`,
-        from: { instanceId: utune.instanceId, jackId: 'cv-out-2' },
-        to: { instanceId: maths.instanceId, jackId: 'ch2-in' },
-      },
-      {
-        id: `adapt-v2-vib-${Date.now()}`,
-        from: { instanceId: a1803.instanceId, jackId: 'out-1b' },
-        to: { instanceId: maths.instanceId, jackId: 'ch3-in' },
-      },
-      {
-        id: `adapt-v2-sum-${Date.now()}`,
-        from: { instanceId: maths.instanceId, jackId: 'sum-out' },
-        to: { instanceId: voice2.instanceId, jackId: 'vco-1v-oct' },
-      },
-    );
+    const addIfMissing = (conn: PatchDocument['connections'][number]) => {
+      const exists = filtered.some(
+        (c) =>
+          c.from.instanceId === conn.from.instanceId &&
+          c.from.jackId === conn.from.jackId &&
+          c.to.instanceId === conn.to.instanceId &&
+          c.to.jackId === conn.to.jackId,
+      );
+      if (!exists) filtered.push(conn);
+    };
+
+    addIfMissing({
+      id: `adapt-v1-p-${Date.now()}`,
+      from: { instanceId: utune.instanceId, jackId: 'cv-out-1' },
+      to: { instanceId: a185.instanceId, jackId: 'in-2' },
+    });
+    addIfMissing({
+      id: `adapt-v1-vib-${Date.now()}`,
+      from: { instanceId: a1803.instanceId, jackId: 'out-1a' },
+      to: { instanceId: a185.instanceId, jackId: 'in-3' },
+    });
+    addIfMissing({
+      id: `adapt-v1-sum-${Date.now()}`,
+      from: { instanceId: a185.instanceId, jackId: 'out-pos-1' },
+      to: { instanceId: voice1.instanceId, jackId: 'vco-1v-oct' },
+    });
+    addIfMissing({
+      id: `adapt-v2-p-${Date.now()}`,
+      from: { instanceId: utune.instanceId, jackId: 'cv-out-2' },
+      to: { instanceId: maths.instanceId, jackId: 'ch2-in' },
+    });
+    addIfMissing({
+      id: `adapt-v2-vib-${Date.now()}`,
+      from: { instanceId: a1803.instanceId, jackId: 'out-1b' },
+      to: { instanceId: maths.instanceId, jackId: 'ch3-in' },
+    });
+    addIfMissing({
+      id: `adapt-v2-sum-${Date.now()}`,
+      from: { instanceId: maths.instanceId, jackId: 'sum-out' },
+      to: { instanceId: voice2.instanceId, jackId: 'vco-1v-oct' },
+    });
 
     clone.connections = filtered;
     notes.push(

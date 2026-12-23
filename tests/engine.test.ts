@@ -584,4 +584,209 @@ describe('Eurorack Core Engine (TDD)', () => {
     expect(md).toContain(`# ${base.title}`);
     expect(md).toContain('```mermaid');
   });
+
+  it('orients reversed bidirectional passive multiple cables and avoids A-180-3 cv-pitch false positives', () => {
+    const base = {
+      schemaVersion: 1 as const,
+      id: 'passive-mult-bidirectional',
+      title: 'Passive Mult Bidirectional',
+      createdAt: '2026-12-23T00:00:00.000Z',
+      updatedAt: '2026-12-23T00:00:00.000Z',
+      tags: [],
+      goal: '',
+      personalNotes: '',
+      activeInstanceIds: ['utune-1', 'a-180-2-1', 'a-180-3-1', 'mother-32-1'],
+      connections: [
+        {
+          id: 'rev-pitch',
+          from: { instanceId: 'a-180-2-1', jackId: 'grp1-1' },
+          to: { instanceId: 'utune-1', jackId: 'cv-out-1' },
+        },
+        {
+          id: 'rev-second-source',
+          from: { instanceId: 'a-180-2-1', jackId: 'grp1-2' },
+          to: { instanceId: 'mother-32-1', jackId: 'vco-saw' },
+        },
+      ],
+      controlStates: [],
+    };
+
+    const analyzed = analyzePatch(base, rack, modulesMap);
+    const revPitch = analyzed.verification.orderedConnections.find((c) => c.id === 'rev-pitch')!;
+    expect(revPitch.from).toEqual({ instanceId: 'utune-1', jackId: 'cv-out-1' });
+    expect(revPitch.to).toEqual({ instanceId: 'a-180-2-1', jackId: 'grp1-1' });
+    expect(revPitch.inferredSignalType).toBe('cv-pitch');
+    expect(
+      analyzed.verification.advisories.some(
+        (a) => a.code === 'PASSIVE_MULT_CRITICAL_SIGNAL' && a.connectionId === 'rev-pitch',
+      ),
+    ).toBe(true);
+    expect(
+      analyzed.verification.advisories.some(
+        (a) => a.code === 'PASSIVE_MULT_MULTI_SOURCE' && a.connectionId === 'rev-second-source',
+      ),
+    ).toBe(true);
+
+    const bufferedChain = analyzePatch(
+      {
+        ...base,
+        connections: [
+          {
+            id: 'buf-generic',
+            from: { instanceId: 'a-180-3-1', jackId: 'out-1a' },
+            to: { instanceId: 'a-180-2-1', jackId: 'grp2-1' },
+          },
+          {
+            id: 'buf-pitch-override',
+            from: { instanceId: 'a-180-3-1', jackId: 'out-1b' },
+            to: { instanceId: 'a-180-2-1', jackId: 'grp2-2' },
+            signalTypeOverride: 'cv-pitch',
+          },
+          {
+            id: 'm32-mult-generic',
+            from: { instanceId: 'mother-32-1', jackId: 'mult-1' },
+            to: { instanceId: 'a-180-2-1', jackId: 'grp2-3' },
+          },
+          {
+            id: 'input-to-bidir',
+            from: { instanceId: 'mother-32-1', jackId: 'gate-in' },
+            to: { instanceId: 'a-180-2-1', jackId: 'grp2-4' },
+          },
+          {
+            id: 'input-to-unknown',
+            from: { instanceId: 'mother-32-1', jackId: 'gate-in' },
+            to: { instanceId: 'missing-mod', jackId: 'missing-jack' },
+          },
+        ],
+      },
+      rack,
+      modulesMap,
+    );
+    expect(
+      bufferedChain.verification.advisories.some(
+        (a) => a.code === 'PASSIVE_MULT_CRITICAL_SIGNAL' && a.connectionId === 'buf-generic',
+      ),
+    ).toBe(false);
+    expect(
+      bufferedChain.verification.advisories.some(
+        (a) => a.code === 'PASSIVE_MULT_CRITICAL_SIGNAL' && a.connectionId === 'buf-pitch-override',
+      ),
+    ).toBe(true);
+    expect(
+      bufferedChain.verification.advisories.some(
+        (a) => a.code === 'PASSIVE_MULT_CRITICAL_SIGNAL' && a.connectionId === 'm32-mult-generic',
+      ),
+    ).toBe(false);
+    const inputToBidir = bufferedChain.verification.orderedConnections.find(
+      (c) => c.id === 'input-to-bidir',
+    )!;
+    expect(inputToBidir.from).toEqual({ instanceId: 'a-180-2-1', jackId: 'grp2-4' });
+    expect(inputToBidir.to).toEqual({ instanceId: 'mother-32-1', jackId: 'gate-in' });
+    const inputToUnknown = bufferedChain.verification.orderedConnections.find(
+      (c) => c.id === 'input-to-unknown',
+    )!;
+    expect(inputToUnknown.from).toEqual({ instanceId: 'mother-32-1', jackId: 'gate-in' });
+    expect(inputToUnknown.to).toEqual({ instanceId: 'missing-mod', jackId: 'missing-jack' });
+  });
+
+  it('keeps QPAS and 1V/Oct adaptations idempotent and cleans A-141-4 orphans completely', () => {
+    const designer = new OfflinePatchDesigner();
+    const base = designer.design({
+      presetId: 'duophonic-vibrato',
+      rack,
+      modules: modulesMap,
+      activeInstanceIds: rack.instances.filter((i) => i.active).map((i) => i.instanceId),
+    });
+
+    const qpasOnce = adaptPatch(base, {
+      action: 'add-stereo-filter-qpas',
+      rack,
+      modules: modulesMap,
+    });
+    const qpasTwice = adaptPatch(qpasOnce.patch, {
+      action: 'add-stereo-filter-qpas',
+      rack,
+      modules: modulesMap,
+    });
+    expect(qpasTwice.patch.title).toBe(qpasOnce.patch.title);
+    expect(qpasTwice.patch.title.match(/\(con QPAS\)/g)?.length).toBe(1);
+    expect(qpasTwice.patch.connections.length).toBe(qpasOnce.patch.connections.length);
+
+    const sumOnce = adaptPatch(base, {
+      action: 'swap-vco-mod-for-1voct-sum',
+      rack,
+      modules: modulesMap,
+    });
+    const sumTwice = adaptPatch(sumOnce.patch, {
+      action: 'swap-vco-mod-for-1voct-sum',
+      rack,
+      modules: modulesMap,
+    });
+    expect(sumTwice.patch.connections.length).toBe(sumOnce.patch.connections.length);
+
+    const withA141Extra = {
+      ...base,
+      connections: [
+        ...base.connections,
+        {
+          id: 'extra-a141-cv',
+          from: { instanceId: 'maths-1', jackId: 'ch1-out' },
+          to: { instanceId: 'a-141-4-1', jackId: 'cv-in' },
+        },
+      ],
+      controlStates: [
+        ...base.controlStates,
+        { instanceId: 'a-141-4-1', controlId: 'attack-1', value: '12:00' },
+      ],
+    };
+    const swapped = adaptPatch(withA141Extra, {
+      action: 'swap-a141-4-for-mother32-eg',
+      rack,
+      modules: modulesMap,
+    });
+    expect(swapped.patch.connections.some((c) => c.to.instanceId === 'a-141-4-1')).toBe(false);
+    expect(swapped.patch.connections.some((c) => c.from.instanceId === 'a-141-4-1')).toBe(false);
+    expect(swapped.patch.controlStates.some((cs) => cs.instanceId === 'a-141-4-1')).toBe(false);
+  });
+
+  it('tracks Doepfer A-166 Unit 2 normalizations when u2-in2 is patched', () => {
+    const analyzed = analyzePatch(
+      {
+        schemaVersion: 1,
+        id: 'a166-u2-norm',
+        title: 'A-166 Unit 2 Normalization',
+        createdAt: '2026-12-23T00:00:00.000Z',
+        updatedAt: '2026-12-23T00:00:00.000Z',
+        tags: [],
+        goal: '',
+        personalNotes: '',
+        activeInstanceIds: ['mother-32-1', 'a-166-1'],
+        connections: [
+          {
+            id: 'u2-break-2',
+            from: { instanceId: 'mother-32-1', jackId: 'gate-out' },
+            to: { instanceId: 'a-166-1', jackId: 'u2-in2' },
+          },
+          {
+            id: 'u2-break-3',
+            from: { instanceId: 'mother-32-1', jackId: 'gate-out' },
+            to: { instanceId: 'a-166-1', jackId: 'u2-in3' },
+          },
+        ],
+        controlStates: [],
+      },
+      rack,
+      modulesMap,
+    );
+    expect(
+      analyzed.verification.brokenNormalizations.some(
+        (n) => n.instanceId === 'a-166-1' && n.brokenByJack === 'u2-in2',
+      ),
+    ).toBe(true);
+    expect(
+      analyzed.verification.brokenNormalizations.some(
+        (n) => n.instanceId === 'a-166-1' && n.brokenByJack === 'u2-in3',
+      ),
+    ).toBe(true);
+  });
 });
