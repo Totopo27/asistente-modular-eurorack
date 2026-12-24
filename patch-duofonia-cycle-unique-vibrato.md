@@ -284,6 +284,27 @@ Si por cualquier motivo prefieres inyectar Pitch + Vibrato directamente en **`VC
    - **`Maths SUM Out`** → **`Mother-32 B VCO 1V/OCT`**.
 4. **Advertencia de calibración de octava en Ruta B:** El atenuverter `CH. 2` de Maths no está calibrado de fábrica al 0.1% como el `A-185-2`. Con `VC MIX` en `0%`, toca `C2` y luego `C5` en la Voz 2 y ajusta milimétricamente el atenuverter `CH. 2` de Maths (muy cerca de `Full CW`) hasta que el intervalo de 3 octavas quede afinado exactamente igual que la Voz 1, o usa la función *VCO Calibration* de µTune en el canal 2.
 
+### 6. Interpretación en vivo con `Make Noise PrssPnt` (a explorar a futuro)
+El **`Make Noise PrssPnt`** permite convertir la intensidad y el retardo del vibrato en un gesto manual expresivo en tiempo real sin soltar el teclado con la otra mano:
+- **Vibrato expresivo al tacto (`Smooth Touch Function Out`, `~0 a +8 V`):** Conecta **`PrssPnt Smooth Touch Out` → `Mother-32 C VC MIX CTRL`** (dejando `VC MIX` en `Full CCW`). Al apoyar el dedo en la placa de cobre, el vibrato entra y sale con la envolvente suavizada definida por **`Slew`** y **`Sensitivity`**, dosificando la profundidad según cuánta superficie de dedo presiones.
+- **Interruptor táctil ON/OFF en vivo (`Toggled Gate Out`, `0 V / +10 V`):**
+  - *Modo conmutador de vibrato:* conecta `Toggled Gate Out → Mother-32 C VC MIX CTRL` (con `VC MIX` en `Full CCW` y ajustando `Slew`/`Sensitivity` si usas `Smooth Touch`, o pasando `Toggled Gate Out` por un atenuador como `A-135-2` / `Maths CH. 3` a `+5 V` hacia `Mother-32 C VC MIX CTRL`) para activar o desactivar el vibrato con toques rápidos sucesivos.
+  - *Modo "A tiempo" vs "Delay" sin mover perillas:* pasa **`Toggled Gate Out`** atenuado a **`+5 V`** (por `A-135-2` o `Maths`) hacia **`A-147-2 VCA CV`** para alternar con un toque entre el retardo configurado (`0 V` en `Toggled`) e inicio inmediato al 100% (`+5 V`).
+- **Aceleración orgánica o apertura de filtro (`Pressure Out`, `~0 a +10 V`):** Envía `Pressure Out → A-147-2 LFO CV` (`CV Mode = Att.`, perilla `LFO CV` baja) para que apretar más el dedo acelere ligeramente el vibrato igual que en un instrumento de cuerda o viento.
+- **Disparo manual de `Delay Reset` en notas ligadas (`Touch Gate Out`, `0 V / +10 V`):** Conecta `Touch Gate Out → A-166 Input 3` *(aprovechando la 3.ª entrada de la compuerta `OR`)*; así puedes forzar un nuevo ciclo de retardo del vibrato con el dedo incluso mientras mantienes notas ligadas en `Cycle Unique`.
+
+### 7. Mejoras arquitectónicas con `Doepfer A-135-2` (Quad VCA / Voltage Controlled Mixer)
+Al contar con 4 VCAs lineales **acoplados en CC (`DC-coupled`)** con salidas individuales (`Out 1–4`) y suma selectiva (`Mix Selected` / `Mix All`), el `A-135-2` mejora el patch en tres frentes:
+1. **Liberar por completo el `Mother-32 C`:** Actualmente el 3.er Mother-32 se dedica únicamente a atenuar el vibrato en `VC MIX`. Puedes enviar **`A-147-2 VCA Out` → `A-135-2 Audio/Signal In 1` → `Out 1` → `A-180-3 In 1`**: con `Level 1` regulas la intensidad maestra manualmente y con `CV 1` (`0 a +5 V`) la modulas con `PrssPnt`, un pedal o `Maths`, recuperando `Mother-32 C` para una 3.ª voz, secuenciador o modulación extra.
+2. **Escalar voltajes de control con seguridad (`PrssPnt` / envolventes):** Permite atenuar exactamente el rango `0 a +8/+10 V` de `PrssPnt` o de envolventes hacia destinos que esperan `0 a +5 V` (`A-147-2 VCA CV`, `VC MIX CTRL`), además de abrir el camino a macros multiparamétricas usando `Mix Selected` (recuerda que enchufar `Out 1..4` retira ese canal de `Mix Selected`, aunque `Mix All` sigue sumando los 4).
+3. **Control dinámico independiente por voz (vibrato o filtros):** Pasa las copias de `A-180-3 Out 1A/1B` (vibrato) o `MultiMod Out 1/2` (filtros) por dos canales del `A-135-2` para tener profundidad independiente o modulada por velocidad/aftertouch en cada Mother-32.
+
+### 8. Mejoras arquitectónicas con `Doepfer A-180-2` (Dual Passive Multiple, 2×4 jacks)
+El `A-180-2` ofrece dos regletas pasivas independientes de 4 jacks sin consumo de energía ni carga activa, ideal para liberar los múltiples buferizados (`A-180-3` y `MULT` de los Mother-32):
+1. **Macros gestuales desde `PrssPnt` en vivo:** Usa el **Grupo 1** del `A-180-2` para repartir `PrssPnt Pressure Out` o `Smooth Touch Out` hacia 2 o 3 destinos a la vez (por ejemplo: `A-147-2 LFO CV`, `Mother-32 C VC MIX CTRL` y filtro), logrando que un solo gesto táctil intensifique, acelere el vibrato y abra el timbre simultáneamente.
+2. **Distribución limpia de Gates, Triggers y Clocks:** Usa el **Grupo 2** del `A-180-2` para multiplicar señales digitales (`0/+5 V` o `0/+12 V`) —como `PrssPnt Touch Gate Out`, salidas del `A-166` hacia `A-147-2 Delay Reset` + `LFO Reset` (sincronizar fase del LFO en cada ataque), o un clock maestro hacia `MultiMod TEMPO IN`— dejando los **múltiples buferizados** (`A-180-3` y `MULT` de los Mother-32) estrictamente reservados para señales sensibles a caída de voltaje (**Pitch `1V/Oct`**, **vibrato compartido en `VCO MOD`** o **salidas directas de VCO**).
+*(Precaución pasiva: conecta siempre **1 sola salida** y hasta 3 entradas por grupo en el `A-180-2`, y evita usarlo para dividir `1V/Oct` o salidas de VCO).*
+
 ---
 
 ## 9. Opción tentativa futura: Modulación conjunta de filtros (`VCF Cutoff`)
