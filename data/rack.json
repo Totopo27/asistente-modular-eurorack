@@ -6,26 +6,23 @@
     {
       "instanceId": "mother-32-1",
       "moduleId": "moog-mother-32",
-      "alias": "Mother-32 #1 (Voz 1)",
+      "alias": "Mother-32 #1",
       "active": true,
-      "order": 1,
-      "roleNote": "Voz analógica principal 1"
+      "order": 1
     },
     {
       "instanceId": "mother-32-2",
       "moduleId": "moog-mother-32",
-      "alias": "Mother-32 #2 (Voz 2)",
+      "alias": "Mother-32 #2",
       "active": true,
-      "order": 2,
-      "roleNote": "Voz analógica principal 2"
+      "order": 2
     },
     {
       "instanceId": "mother-32-3",
       "moduleId": "moog-mother-32",
-      "alias": "Mother-32 #3 (Utilidad / Control)",
+      "alias": "Mother-32 #3",
       "active": true,
-      "order": 3,
-      "roleNote": "Unidad auxiliar (VC MIX, LFO, EG, Multiple)"
+      "order": 3
     },
     {
       "instanceId": "utune-1",
@@ -169,6 +166,14 @@
       "active": true,
       "order": 23,
       "roleNote": "Sintetizador semimodular East/West Coast (Control, Slope, Contour, Balance, Dynamics)"
+    },
+    {
+      "instanceId": "arp-odyssey-1",
+      "moduleId": "korg-arp-odyssey",
+      "alias": "Korg ARP Odyssey",
+      "active": true,
+      "order": 24,
+      "roleNote": "Sintetizador analógico duofónico Rev. 1/2/3 (2 VCO, VCF, HPF, VCA, ADSR/AR, LFO/S&H)"
     }
   ]
 }

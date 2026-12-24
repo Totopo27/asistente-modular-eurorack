@@ -14,8 +14,8 @@ Aplicación local para consultar módulos, diseñar y verificar patches (sin imp
 
 ## Estructura de tus datos
 
-- `data/modules/`: una ficha `.json` por cada modelo de módulo (20 modelos incluidos con **Make Noise 0-Coast**, editables directamente desde **Biblioteca**).
-- `data/rack.json`: configuración de tus 23 instancias físicas (alias, orden y estado activo/inactivo).
+- `data/modules/`: una ficha `.json` por cada modelo de módulo (21 modelos incluidos con **Make Noise 0-Coast** y **Korg ARP Odyssey**, editables directamente desde **Biblioteca**).
+- `data/rack.json`: configuración de tus 24 instancias físicas (alias, orden y estado activo/inactivo).
 - `data/patches/`: fuente estructurada `.json` de los patches guardados (desde donde el Cuaderno los carga) y su exportación legible a `.md` con diagrama Mermaid.
 
 ## Funcionalidades destacadas

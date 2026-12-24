@@ -28,8 +28,8 @@ La barra superior divide el programa en cuatro secciones:
 | Sección | Para qué sirve | Cuándo usarla |
 | :--- | :--- | :--- |
 | **Taller de Patches** | Registrar cables y perillas, ver diagramas, verificar rutas, diseñar y adaptar patches | Cada vez que armes o pruebes un patch nuevo |
-| **Biblioteca (20)** | Consultar entradas, salidas, controles y normalizaciones de cada módulo (incluyendo **Make Noise 0-Coast**); corregir fichas o agregar módulos | Al tener dudas sobre un jack/perilla o incorporar un módulo nuevo |
-| **Mi Rack** | Activar/desactivar las 23 instancias físicas de tu sistema, cambiar alias, reordenar o añadir unidades | Cuando quieras trabajar solo con un subconjunto de módulos |
+| **Biblioteca (21)** | Consultar entradas, salidas, controles y normalizaciones de cada módulo (incluyendo **Make Noise 0-Coast** y **Korg ARP Odyssey**); corregir fichas o agregar módulos | Al tener dudas sobre un jack/perilla o incorporar un módulo nuevo |
+| **Mi Rack** | Activar/desactivar las 24 instancias físicas de tu sistema, cambiar alias, reordenar o añadir unidades | Cuando quieras trabajar solo con un subconjunto de módulos |
 | **Cuaderno** | Buscar patches guardados, filtrar por etiquetas, reabrirlos en el taller y exportar `.md` | Para retomar investigaciones o preparar documentación |
 
 ---
@@ -107,18 +107,18 @@ Aquí puedes partir de un diseño completo o transformar el patch actual:
 
 ## 2. Mi Rack
 
-El sistema parte con tus **23 instancias físicas** configuradas en `data/rack.json` (incluyendo cada Mother-32, QXG y el **Make Noise 0-Coast**). Desde esta vista puedes:
+El sistema parte con tus **24 instancias físicas** configuradas en `data/rack.json` (incluyendo `Mother-32 #1`, `#2`, `#3`, cada QXG, **Make Noise 0-Coast** y **Korg ARP Odyssey**). Desde esta vista puedes:
 
 - **Activar o desactivar módulos:** usa el botón **Activo / Inactivo** de cada tarjeta. Tanto el diseñador offline como el selector de cables respetarán qué módulos están encendidos en ese proyecto.
 - **Reordenar módulos:** usa las flechas **Subir / Bajar** para organizar las tarjetas como en tu rack real.
-- **Personalizar nombres y notas:** edita el alias visible (por ejemplo, `Mother-32 #1 (Voz 1)`) y su nota de rol, y luego pulsa **Guardar cambios**.
+- **Personalizar nombres y notas:** edita el alias visible (por ejemplo, `Mother-32 #1`) y su nota de rol, y luego pulsa **Guardar cambios**.
 - **Añadir unidades adicionales:** en el bloque superior elige un módulo de la biblioteca, escribe un alias opcional y pulsa **Añadir al rack**.
 
 ---
 
 ## 3. Biblioteca de Módulos
 
-Contiene **20 fichas técnicas independientes** (una por modelo en `data/modules/`).
+Contiene **21 fichas técnicas independientes** (una por modelo en `data/modules/`).
 
 - **Consultar y aprender:** busca por nombre o filtra por fabricante para ver la descripción general, rol en el sistema, jacks (etiquetados como **Entrada**, **Salida** o **Pasivo I/O** con su rango de voltaje y polaridad), controles, normalizaciones internas y notas prácticas.
 - **Corregir una ficha:** si descubres un error de voltaje, polaridad o comportamiento en algún módulo, abre su ficha y edítala para guardar una nueva revisión (el contador `revision` sube automáticamente).

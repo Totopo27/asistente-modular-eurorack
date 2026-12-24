@@ -10,8 +10,8 @@ const RACK_PATH = path.join(ROOT, 'data', 'rack.json');
 describe('Eurorack Module Library & Rack Schema', () => {
   const files = fs.readdirSync(MODULES_DIR).filter((f) => f.endsWith('.json'));
 
-  it('loads all 20 distinct module definitions', () => {
-    expect(files.length).toBe(20);
+  it('loads all 21 distinct module definitions', () => {
+    expect(files.length).toBe(21);
   });
 
   it('validates every module JSON against ModuleSpecSchema with unique jack/control IDs', () => {
@@ -38,10 +38,10 @@ describe('Eurorack Module Library & Rack Schema', () => {
     }
   });
 
-  it('validates rack.json and ensures all 23 physical instances map to valid modules', () => {
+  it('validates rack.json and ensures all 24 physical instances map to valid modules', () => {
     const rawRack = JSON.parse(fs.readFileSync(RACK_PATH, 'utf-8'));
     const parsedRack = RackConfigSchema.parse(rawRack);
-    expect(parsedRack.instances.length).toBe(23);
+    expect(parsedRack.instances.length).toBe(24);
 
     const moduleIds = new Set(files.map((f) => f.replace(/\.json$/, '')));
     const instanceIds = parsedRack.instances.map((i) => i.instanceId);
