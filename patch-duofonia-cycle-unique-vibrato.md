@@ -289,15 +289,22 @@ Si por cualquier motivo prefieres inyectar Pitch + Vibrato directamente en **`VC
 ## 9. Opción tentativa futura: Modulación conjunta de filtros (`VCF Cutoff`)
 
 > [!IMPORTANT]
-> **Estado: Tentativa (no conectar hasta validar el vibrato).** Según lo solicitado, los filtros permanecen sin modular en el patch actual.
+> **Estado: Tentativa (no conectar hasta validar el vibrato).** Según lo solicitado, los filtros permanecen sin modular en el patch base.
 
-Una vez validado el vibrato duofónico, **`Make Noise Multimod`** y **`Maths CH. 1`** quedan disponibles para modular simultáneamente el corte (`VCF CUTOFF`) de ambos Mother-32 sin interferir con el pitch:
+Una vez validado el vibrato duofónico, puedes usar directamente el LFO interno de **`Make Noise MultiMod`** junto con los atenuadores **`VC MIX`** libres de **`Mother-32 A`** y **`Mother-32 B`** para modular ambos filtros (`VCF CUTOFF`) **sin consumir ningún canal de `Make Noise Maths`** (dejando `Maths` totalmente libre para otras modulaciones):
 
-1. **Fuente de modulación:** Activa **`Cycle`** en **`Maths CH. 1`** (ajusta `Rise`/`Fall` y `CH. 1` attenuverter) y sal desde **`Maths CH. 1 Variable Out`** (conectar ahí lo aísla del bus `SUM` de Maths) hacia **`Multimod Signal IN`**. *(Opcionalmente, deja `Signal IN` vacío para usar el LFO interno del Multimod).*
-2. **Controles del `Multimod`:**
-   - **`Spread`** en **`12:00`** (`1x` — misma velocidad en todas las salidas).
-   - **`Phase`** en **`Full CCW`** para modulación idéntica en fase, o ligeramente horario (`CW`) para crear un sutil movimiento estéreo/desfasado entre Voz 1 y Voz 2.
-3. **Destinos:** `Multimod Out 1` → `Mother-32 A VCF CUTOFF` y `Multimod Out 2` → `Mother-32 B VCF CUTOFF` *(revisa antes el rango `±10 Vpp` de Multimod frente a `±5 V` de `VCF CUTOFF`, usando `Maths CH. 1` attenuverter al ~50% o menos para evitar barrer demasiado rápido el filtro)*.
+1. **Configuración previa del `MultiMod` (LFO interno, `Signal IN` vacío):**
+   - Mantén **`RESET` + pulsa `SHAPE`** (Appendix C, firmware ≥ 0.7.1) para seleccionar el modo **Azul (`0–5 V` unipolar positivo)** *(el filtro solo abre por encima de tu perilla `CUTOFF`; usa **Púrpura `±5 V` bipolar** si prefieres que también cierre por debajo)*.
+   - Ajusta **`Time`** para la velocidad del barrido y **`Shape`** para la forma de onda.
+   - **`Spread`** en **`12:00`** (`1x`, misma velocidad en todas las salidas) y **`Phase`** en **`Full CCW`** para movimiento idéntico entre voces (o ligeramente horario `CW` para desfasar Voz 1 y Voz 2).
+2. **Atenuación inicial en cada Mother-32:**
+   - Deja **`MIX 1` vacío** (`0 V` normalizados) y coloca **`VC MIX` en `Full CCW` (`0%`)** tanto en Mother-32 A como en Mother-32 B antes de conectar.
+3. **Cableado de filtros (4 cables):**
+   - **`MultiMod Channel 1 Out`** → **`Mother-32 A MIX 2`**
+   - **`Mother-32 A VC MIX Out`** → **`Mother-32 A VCF CUTOFF`**
+   - **`MultiMod Channel 2 Out`** → **`Mother-32 B MIX 2`**
+   - **`Mother-32 B VC MIX Out`** → **`Mother-32 B VCF CUTOFF`**
+4. **Ajuste de profundidad:** Sube lentamente las perillas **`VC MIX`** de Mother-32 A y B desde `Full CCW` para dosificar exactamente cuánto modula el LFO el corte de cada filtro (`VCF CUTOFF`, rango `±5 V`), manteniendo **`Maths`** disponible para otras funciones.
 
 ---
 
